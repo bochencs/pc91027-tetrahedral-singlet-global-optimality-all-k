@@ -1,0 +1,1394 @@
+\documentclass[11pt]{article}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}]{hyperref}
+\title{Global Optimality and Exact Uniqueness of Repeated Regular Tetrahedra for the 4k-Qubit Balanced Singlet Probability for All k >= 3}
+\author{Bo Chen\\University of Hong Kong}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We resolve OpenPhysics Commons problem PC-91027 completely for every integer $k \ge 3$. For any $N = 4k$ distinguishable spin-$1/2$ particles prepared in independent pure states with balanced unit Bloch vectors $\sum_{i=1}^N u_i = 0$, the total-spin-zero singlet probability satisfies $p \ge p_* = \frac{(2/3)^{2k}(k!)^2}{(2k+1)!}\sum_{a=0}^k \binom{k}{a}^2 \binom{2a}{a}$, with equality if and only if each vertex of a regular tetrahedron occurs exactly $k$ times (up to orthogonal rotation and permutation). The proof combines exact rational positive-semidefinite graph certificates for $N = 12, 16, 20, 24$, an eleven-polynomial certified band covering all 114 sizes $N = 28, 32, \dots, 480$, and an explicit Legendre-harmonic stability proof covering all $N \ge 484$.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{PC-91027. The least singlet weight for every finite size in the question}
+
+\subsection{Theorem}
+
+Let \(N=4k\) with integer \(k\ge3\). Prepare distinguishable spin-\(1/2\) particles independently in pure states. Their unit Bloch vectors \(u_1,\ldots,u_N\) may coincide and satisfy \(\sum_i u_i=0\). The probability of measuring total spin zero, summed over the whole singlet subspace, satisfies
+\begin{equation*}
+ p\ \ge\ p_* = \frac{(2/3)^{2k}(k!)^2}{(2k+1)!}
+                   \sum_{a=0}^k\binom{k}{a}^2\binom{2a}{a}.
+\end{equation*}
+Equality holds precisely when each of the four vertices of a regular tetrahedron occurs \(k\) times, up to rotation and permutation. An improper isometry makes no difference since the tetrahedron has an orientation-reversing symmetry.
+
+\subsection{Earlier results}
+
+Zhang and Cui's proposal \#9169 gives the Haar and matching formulas, the tetrahedral value and its recurrence, strict local minimality for all \(k\ge3\), and eventual global uniqueness without an effective cutoff. It also treats the balanced four-direction family with equal multiplicities. The tetrahedron wins at \(k=1\). At \(k=2\) a polar pair and a doubled equatorial trine beat it by \(17/51840\).
+
+Qian \#10041 proves strict exclusion of all unions of antipodal pairs for every \(k\ge3\). Kuang \#10258 optimizes over support of size at most three, including unequal multiplicities and the collinear boundary. The optimum in that class is strictly above \(p_*\). Both results concern restricted classes. The proof below compares every balanced array at every requested size. It uses the identities of \#9169, without relying on its asymptotic uniqueness theorem or either restricted exclusion.
+
+\subsection{Proof by size}
+
+For \(m=N/2\), multiply both sides by \(2^m(m+1)!/(N-1)!!\) to obtain the comparison of \(K\) and \(K_*\). The two defects are
+\begin{equation*}
+ D=E(1-g)(g+1/3)^2,\qquad
+ \Delta=\|Euu^\top-I/3\|_F^2,
+ \qquad g=u\cdot v.
+\end{equation*}
+Here \(u,v\) are independent uniform draws from the labels. Both defects vanish at equality. Conversely, \(D=0\) forces all distinct directions to have inner product \(-1/3\). Taking their inner products with the zero mean shows that each has mass \(1/4\). This gives the required equality classification at every size.
+
+\begin{itemize}
+\item \(k\) \;|\; \(N\) \;|\; Argument \;|\; Exact checks and required data
+\item 3 \;|\; 12 \;|\; PROOF uses stationarity at a minimizer and a graph certificate. \;|\; check.py, \texttt{certificate.json.gz}
+\item 4, 5 \;|\; 16, 20 \;|\; MORE gives \(K-K_*\ge .0099D\) for every balanced array. \;|\; check\_more.py, \texttt{n16.json.gz}, \texttt{n20.json.gz}
+\item 6 \;|\; 24 \;|\; TWENTYFOUR bounds the last two terms of a degree-ten truncation. \;|\; check\_partial.py, \texttt{partial-24.json.gz}
+\item 7--120 \;|\; 28--480, step 4 \;|\; BAND uses eleven polynomial coefficients and controls the omitted terms at all 114 sizes. \;|\; check\_band.py, check\_partial.py, \texttt{corrected-0.json.gz} through \texttt{corrected-10.json.gz}, tail\_bound.py
+\item \(\ge121\) \;|\; \(\ge484\) \;|\; HARMONIC gives a positive stability estimate on the region containing all possible competitors. \;|\; stronger.py
+\end{itemize}
+
+The rows cover every integer \(k\ge3\). Scope statements in the separate notes refer to the results of those notes alone.
+
+\subsection{Shared arguments and dependencies}
+
+1. Original §§1, 2 and 5 supply the normalized singlet integral, the matching formula and the recurrence. AXES uses the recurrence to show that any competitor with \(K\le K_*\) at \(N\ge24\) satisfies \(\Delta<6.4/N\). This applies to the last three rows.
+2. PROOF §§2--5 explain residual control, positive blocks and graph expansion. MORE §§1--2 extend the defect estimate and derive the graph coefficient formula (7). Only the twelve-spin row needs stationarity. The larger sizes use the same algebra with their own residual estimates.
+3. TWENTYFOUR §§1, 2 and 4 give the truncation, extremal scalar projections and polarization bounds used in BAND. BAND §6 also uses the Legendre projection formula of HARMONIC §2. This formula is independent of the large-size estimates.
+4. EFFECTIVE supplies the normalization, alignment, outer integration estimates, angular norms, Taylor rule and contraction identities used in HARMONIC. HARMONIC specifies the new radius, constants and retained terms for \(N\ge484\). Together with AXES this proves the last row. EFFECTIVE also has a separate cutoff \(N\ge2304\) verified by cap.py. That weaker cutoff and its numerical check are optional.
+
+\subsection{Reproduction}
+
+Run these commands from this directory with standard Python 3 and assertions enabled. The checks use the standard library. The gzip files contain the actual certificates. The verifiers reconstruct the targets and use integer and rational arithmetic for all decisions. Displayed floating-point approximations are informational.
+
+\begin{verbatim}
+python3 -I -B check.py
+python3 -I -B check_more.py 16
+python3 -I -B check_more.py 20
+python3 -I -B check_partial.py 24
+python3 -I -B check_band.py 0 1 2 3 4 5 6 7 8 9 10
+python3 -I -B tail_bound.py
+python3 -I -B stronger.py
+\end{verbatim}
+
+Each argument of \texttt{check\_band.py} checks one coefficient. All eleven indices are required, and separate invocations give the same checks. The script imports the graph rules from \texttt{check\_partial.py}. The two size endpoints correspond to the constant and leading coefficients after the change of variable in BAND §2. The certificates alone establish only the truncated inequality in this range. The angular and remainder estimates of BAND, including \texttt{tail\_bound.py}, complete the comparison.
+
+The displayed commands require no optimizer, training output, search script or log. Historical trial certificates such as \texttt{poly-*.json.gz} and \texttt{partial-28.json.gz} play no part in this proof.
+
+\subsection{SHA-256 of the proof inputs}
+
+\begin{verbatim}
+29fb45f675d4dda8371d4f976c7deef3d854ca486418091d4c873a4a1df0517d  PROOF.md
+2d567eaa54b20e6eb8400f75a84789b0e92eca4a8dd645046461c7341921352e  MORE.md
+d9cab1995777e1feae44cf230191fbd6e1694af4974b97a7b1bdc71a155a31b9  AXES.md
+647a8fcf4a9065d6b9580894599db80b0b1ea2c8a6fb3fd0e66f39450179580b  TWENTYFOUR.md
+d3dbd6971a91d14c34d46c66eff92c97ef3abcdb7eba242aa0917dc10029a08e  BAND.md
+30de6d19f70dfb0baae609e9ae9dc1711d382eeba77b22fb1002b93f2c8c035d  EFFECTIVE.md
+f9665a6551793363f29f11692a64ebd6457009a6f8feeb7a14c8c0b024415813  HARMONIC.md
+52d43e4b158a3746fc4847dd54a92c0f4315e3f7fb72c8eb76fdc0383e3642f6  check.py
+272d20dee272f9bce4de92e516157fec2c2c6fced3864990a3634a29574738e2  check_more.py
+c002d85323836f7a39389af0eb0d425351aa8ab4bcb3dfcb3030fe4944a351fc  check_partial.py
+54be3042f5b9c3341655993245acc0f75c4012102b3319332c8b4bb3193ba989  check_band.py
+f2315d3baca9d363a1fd97d2d02404f2b5b012ac2b75dd627d3f9abf5e6a96c5  tail_bound.py
+9dc630d6516af2bab377c17bdf87189d12134252b96741ca1d4cc754a33915b5  stronger.py
+4662a228e9200182e13e21dce3f3390e9455bfcbae18d1d929127745b7ce4bc4  certificate.json.gz
+287f30b8c71b59ae7da7f2e9d15fe7ccd6b4cc738201ff1efb76a518aac6f977  n16.json.gz
+06dd62c7f675fe6d4c85ff3fa45f40420a9d0fa4db9610216f0cbf157b89ec58  n20.json.gz
+c6107183d9de7c76cad57fc389341fed602022897ab184cd424b9445141e27f7  partial-24.json.gz
+dbac15ac6a294ee85c704c7d008da57eb7a2cfa6ddd07bf7b017b320823922ec  corrected-0.json.gz
+cefc82a1e0923bbde8a278b569a1158a3c00bdfc5bea4c0a31db937c6eedb1c7  corrected-1.json.gz
+d7df24b2d1d576c6d93a4f7bb07afa77133c91a8f491aa17c44c88b12cac0482  corrected-2.json.gz
+5524f2417aba55faccfe9d12f7a426878cfcf1eec2ef9a87c5b6b7d01bd924ca  corrected-3.json.gz
+659fc489242d9a041e5e29940da7972511485e71478f825cfd05da9689ae181d  corrected-4.json.gz
+5a559538f5da101e1c68bdbe0274b942dc488d921cac0b45a360d42c475f578c  corrected-5.json.gz
+a7cf6c6ce7fb9ac1d72ae9cca7fb017cf1fe429c2b619762659f872cdd6b7de7  corrected-6.json.gz
+16846f61465a5e2dd725105114cf9543884477df722aaa5b0cf488dc8de65208  corrected-7.json.gz
+d5016b3942e86c6067f4529de0856e2bfe074af3dda862c3ef9eec567d37a276  corrected-8.json.gz
+89b348e439cdc092bfa1c1b94bd60fe4adf4422d973bc17a6bfc77cd38ba0859  corrected-9.json.gz
+616490ad100021ffb0a9d23e629c5c6aab4a58730cabac3a57ed4b41a22e9197  corrected-10.json.gz
+\end{verbatim}
+
+\newpage
+
+\section{Twelve balanced spins have a unique tetrahedral minimizer}
+
+**PC-91027, the full case \(k=3\).** Let \(u_1,\ldots,u_{12}\) be any twelve unit Bloch vectors with zero sum, with repetitions allowed. The probability \(p\) of measuring total spin zero in the product state satisfies
+\begin{equation*}
+ p\ \ge\ \frac{496}{8505}.
+\end{equation*}
+Equality holds exactly for three copies of each vertex of a regular tetrahedron, up to simultaneous rotation and permutation.
+
+Zhang and Cui [proposal \#9169] proved strict local minimality for each \(k\ge3\) and eventual global uniqueness, without an explicit cutoff. Qian [\#10041] treated unions of antipodal pairs. Kuang [\#10258] treated support on at most three directions. The theorem covers all twelve-site arrays, including nonisotropic arrays with twelve different directions. This proof leaves the unrestricted problem at \(k\ge4\) open.
+
+\subsection{1. A constrained minimizer is stationary on the whole product of spheres}
+
+Write \(N=12\), \(g_{ij}=u_i\cdot u_j\). Use the normalization
+\begin{equation*}
+ K=\frac{2^6\,7!}{11!!}\,p
+   =\frac1{11!!}\sum_{\mathcal M}\prod_{\{i,j\}\in\mathcal M}(1-g_{ij})
+   =\frac1{11!!}\mathbb E\prod_{i=1}^{12}(s+i_\mathrm{c}\,x\cdot u_i),
+ \qquad i_\mathrm{c}^2=-1.                                      \tag{1}
+\end{equation*}
+The sum runs over perfect matchings and \(s,x_1,x_2,x_3\) are independent standard real Gaussians. These are the pairing and Haar formulas of \#9169. Indeed, the normalized Gaussian direction is Haar on \(SU(2)\) in quaternion coordinates. Averaging the twelve-fold tensor power projects onto its invariant subspace. The Gaussian radial moment is \(2^6 7!\), and Wick contraction gives \(1-g_{ij}\) for each pair.
+
+For the repeated tetrahedron the value is
+\begin{equation*}
+ K_*=\frac{(4/3)^6(3!)^2}{11!!}\sum_{a+b+c=3}{3\choose a,b,c}^2
+     =\frac{507904}{280665}.
+\end{equation*}
+For a nonzero matching, counts on opposite tetrahedral edges must be equal. Partition the three labels in each group by their partners' groups and then match each pair of blocks. This gives the sum above.
+
+A balanced minimizer exists by compactness. If all vectors lie on one axis, there are six of each sign and \(p=6!/7!=1/7\). Thus assume the minimizer is noncollinear. For any \(w\in\mathbb R^3\) take velocities
+\begin{equation*}
+ v_i=w-(w\cdot u_i)u_i.
+\end{equation*}
+Then \(\dot g_{ij}=(1-g_{ij}) w\cdot(u_i+u_j)\). The product rule in every matching gives \(\dot K=-K w\cdot\sum_i u_i=0\), including when a factor vanishes. The derivative of the balance map on these velocities is \((NI-\sum_i u_i u_i^\top)w\). This matrix is positive definite by noncollinearity. Hence the constraint is regular, and any tangent velocity differs from one of the displayed velocities by a vector tangent to the balanced manifold. The differential of \(K\) vanishes on both spaces. In particular one may vary any single site in any tangent direction.
+
+\subsection{2. A geometric bound on all residual terms}
+
+Use independent uniform site indices \(I,J\). Take the defect of \#9169, equation (9),
+\begin{equation*}
+ D=\mathbb E\,f(g_{IJ}),\qquad f(x)=(1-x)(x+1/3)^2,\qquad
+ D=\frac19+\frac13\mathbb E\,g_{IJ}^2-\mathbb E\,g_{IJ}^3.
+\end{equation*}
+The last formula uses balance. The defect vanishes precisely at the repeated tetrahedron. Indeed distinct directions then have dot product \(-1/3\). Dotting balance with each direction forces each multiplicity to be three. A reflection of a regular tetrahedron can be realized by a rotation and a relabeling.
+
+For a finite loopless multigraph \(G\), let \(m_G\) be the mean of its edge product, using independent uniform site indices at its vertices. Write \(m_G^*\) for the tetrahedral value. For every such graph with at most nine edges,
+\begin{equation*}
+                 |m_G-m_G^*|\le 20000 D.                       \tag{2}
+\end{equation*}
+This is immediate when \(D\ge 10^{-4}\). Otherwise each \(f(g_{ij})<144/10000\). Declare indices equivalent if \(g_{ij}\ge1/2\). Such pairs have
+\(1-g_{ij}\le(36/25) f(g_{ij})\), so their Euclidean distance is less than \(1/4\). Transitivity follows from the triangle inequality.
+
+Define \(h_{ij}=1\) on each class and \(-1/3\) between classes, and put \(e_{ij}=g_{ij}-h_{ij}\). For every pair \(e_{ij}^2\le 2 f(g_{ij})\). Thus
+\begin{equation*}
+ \left|\sum_j h_{ij}\right|\le\sqrt{12\cdot 2\cdot144D}<4/3.
+\end{equation*}
+For a class of size \(r\) this row sum is \(4(r-3)/3\). All classes therefore have size three and \(h\) is a repeated tetrahedral Gram matrix.
+
+Expand each product from \(h\) to \(g\) through first order. Its remaining absolute error is at most the sum of \(|e_a e_b|\) over unordered pairs of edge positions. This follows by telescoping the product, then telescoping the earlier factors of each summand once more. Each pair contributes at most \(2D\) in expectation, by Cauchy--Schwarz. In a first-order term, condition on the two endpoint labels of the differentiated edge. The mean of the remaining \(h\)-product depends only on whether their classes agree, by permutation symmetry of the four classes. Its modulus is at most one. As \(\mathbb E e_{IJ}=0\), the contribution is at most \(2\mathbb E[|e_{IJ}|\mathbf1_{\{h_{IJ}=1\}}]\le4D\). Summing gives at most \(108D\) in this regime, proving (2).
+
+\subsection{3. Certificate identity}
+
+The two files needed are check.py and certificate.json.gz. Run the following in their directory with Python 3.11 or newer.
+
+\begin{verbatim}
+python3 -I -B check.py
+\end{verbatim}
+
+The verification uses only standard-library integer and rational arithmetic. At every balanced array the checked identity is
+\begin{equation*}
+ K-K_*-\frac{D}{1000}
+ =\frac{\displaystyle\sum_\mathrm{blocks}\operatorname{tr}(H Q H^\top A)
+      +\sum_\mathrm{rank} cZ+\sum_\mathrm{stat}cZ}{10^{20}}
+    +\sum_G r_G m_G .                                          \tag{3}
+\end{equation*}
+The integer matrix \(H\) and symmetric integer matrix \(Q\) are stored for each block. Section 4 gives \(A\succeq0\). Rank terms vanish everywhere and stationary terms vanish at any balanced minimizer by Section 1. The remaining coefficients pass these exact tests,
+\begin{equation*}
+ |E(G)|\le9,\qquad \sum_G r_G m_G^*=0,\qquad
+ \sum_{G\ne\varnothing}|r_G|
+   =\frac{178520030952281}{105875000000000000000000}
+   \le 10^{-8}.                                                \tag{4}
+\end{equation*}
+In particular no estimate of the smallest positive eigenvalue of an approximate matrix is needed. By (2)--(4), at a balanced minimizer
+\begin{equation*}
+      K-K_*\ \ge\ (10^{-3}-20000\cdot10^{-8})D
+              =\frac{D}{1250}.
+\end{equation*}
+The tetrahedron is feasible. Hence \(D=0\) at every minimizer, proving the theorem. This argument uses the displayed quantitative bound only at minimizers.
+
+\subsection{4. Why the twelve blocks are positive}
+
+Each block record gives a key \((k,t,\epsilon)\), seeds, \(H\), and the lower triangle of \(Q\) in row order. Here \(k\) denotes tensor rank only within this section. An input seed is a multigraph and an ordered list of \(k\) vertex marks. Multiply the edge monomial by the tensor
+\begin{equation*}
+ 1\quad(k=0),\qquad u\quad(k=1),\qquad
+ \sqrt6\left[\frac{uv^\top+vu^\top}{2}-\frac{u\cdot v}{3}I\right]\quad(k=2),
+\end{equation*}
+where \(u,v\) are the vectors at marked vertices. Average over independent site indices for all vertices except the first \(t\), numbered from zero. Denote this conditional tensor by \(Y\). Use Euclidean or Frobenius inner products. At rank two the contraction with the tensor at \(a,b\) is
+\begin{equation*}
+  3(u\cdot a)(v\cdot b)+3(u\cdot b)(v\cdot a)-2(u\cdot v)(a\cdot b).
+\end{equation*}
+The two conditional means use independent auxiliary labels in every contraction.
+
+For \(t=0\), \(A\) is the Gram matrix of the tensors. For \(t=1\), center \(Y_i\) by subtracting its uniform mean and use the mean inner product over \(i\). For \(t=2\) use uniform ordered distinct pairs. Write
+\begin{equation*}
+ U_{ij}=\frac{Y_{ij}+\epsilon Y_{ji}}{2},\qquad
+ B_i=\frac1{N-1}\sum_{j\ne i}U_{ij},\qquad b=\frac1N\sum_i B_i,
+ \qquad c=\frac{2(N-1)}{N-1-\epsilon}
+\end{equation*}
+with \(\epsilon=\pm1\). Use the Gram matrix of \(U-L\), where
+\begin{equation*}
+ L_{ij}=b+\frac{c}{2}\left(B_i-b+\epsilon(B_j-b)\right).
+\end{equation*}
+Both \(U\) and \(L\) have the prescribed exchange sign, since \(b=0\) when \(\epsilon=-1\). The row means of \(L\) are \(B_i\). Consequently \(U-L\) has zero row and column means, and is orthogonal to every seed's \(L\). Expanding the square gives
+\begin{equation*}
+ \mathbb E_{i\ne j}\|U_{ij}-L_{ij}\|^2
+   =\mathbb E_{i\ne j}\langle Y_{ij},U_{ij}\rangle
+    -c\,\mathbb E_i\|B_i\|^2+(c-1)\|b\|^2.
+\end{equation*}
+Indeed, the covariance of centered row means at distinct indices is minus their mean square divided by \(N-1\). The routine \texttt{pair\_rules} polarizes this expression, replacing each distinct-partner average by
+\((N\mathbb E_j F_{ij}-F_{ii})/(N-1)\) with \(j\) uniform. This produces the coefficients with common denominator 605.
+
+For every block, the verifier checks positive leading minors of \(Q\) by fraction-free symmetric elimination. By the bordered determinant identity each pivot is a leading principal determinant. The verifier also checks exact division at each step. The twelve blocks give 515 positive pivots. Thus \(Q\succ0\), \(H Q H^\top\succeq0\), and all traces in (3) are nonnegative.
+
+\subsection{5. Exact graph expansion}
+
+The empty graph represents one. Erase loops and isolated vertices. A vertex of degree one gives zero by averaging its label and using balance. Combine graphs after relabeling. The routine \texttt{ordering} orders vertices within degree classes by recursive splitting. Each output is an actual relabeling, so no test of a proposed graph isomorphism is assumed.
+
+A rank record \((c,G,L,R)\) gives the mean of the graph monomial times \(\det(g_{i_u i_v})_{u\in L,v\in R}\). Both lists have length four. The verifier uses all 24 signed terms and the same label assignment for graph and determinant. All 699 such minors vanish in dimension three.
+
+For the objective and the five stationary records put \(z_i=x\cdot u_i\), \(P(t)=\prod_i(1-t z_i)\), and \(p_j=N^{-1}\sum_i z_i^j\). At balance, expansion of the formal logarithm gives
+\begin{equation*}
+ [t^d]P(t)=\sum_{\substack{q\vdash d\\q_a\ge2}}
+ \frac{(-N)^{\ell(q)}}{\prod_a q_a\prod_j m_j(q)!}\,\prod_a p_{q_a}.
+\end{equation*}
+Here \(m_j(q)\) counts occurrences of part \(j\). For even \(d\) multiply this expression by
+\begin{equation*}
+           (-1)^{d/2}\frac{(N-d-1)!!}{11!!},\qquad (-1)!!=1,
+\end{equation*}
+and take the Gaussian mean in \(x\). Sum over \(d=0,2,\ldots,12\) to get (1). Each part uses an independent fresh label, and each Wick pairing contributes one graph. Subtract \(K_*+D/1000\) as in Section 3.
+
+For a stationary record \((c,a,b,G)\) sample the labels of vertices \(0,a,b\) and \(G\) jointly, with independent draws at distinct vertices. Vary only the site labeled \(i_0\), with fixed tangent velocity
+\begin{equation*}
+ V=g_{i_0 i_b}u_{i_a}-g_{i_0 i_a}u_{i_b}.
+\end{equation*}
+This prescription applies even when labels coincide. Take \(Z\) to be \(N\) times the mean graph monomial multiplied by the corresponding derivative of \(K\), averaging the product over the sampled indices. To compute it, differentiate the full product before applying balance,
+\begin{equation*}
+ \dot P(t)=-P(t)\,(x\cdot V)\sum_{r\ge1} t^r z_{i_0}^{\,r-1}.
+\end{equation*}
+For even \(d=2,4,\ldots,12\), each \(r=1,\ldots,d\) thus uses partitions of \(d-r\) in the previous expansion of \(P\). The Gaussian scalar factor still uses \(d\). The Wick list includes the extra vector from \(x\cdot V\) and \(r-1\) copies of \(u_{i_0}\). Multiply by the indicated extra edge of \(V\), its sign, and the graph monomial. These are precisely the terms computed in \texttt{derivative} and \texttt{add\_stationary}.
+
+After subtracting the right-hand trace and zero terms in (3), the verifier obtains 1316 nonzero residual coefficients. To test their tetrahedral value, substitute \(3g_{ij}=4\mathbf1_{\{\text{same class}\}}-1\). For any chosen set of equality edges on \(n\) vertices, its probability is \(4^{s-n}\), where \(s\) counts connected components including isolated vertices. This gives the exact second test of (4). The other tests use edge counts and rational absolute values.
+
+\subsection{6. Reproduction and scope}
+
+Only the verifier and compressed data enter the proof. The data were found by projecting Gram blocks into their kernels at the tetrahedron, solving a semidefinite problem, then correcting and rounding coefficients. No numerical optimizer is called by the verifier. The computation certifies a polynomial inequality on balanced stationary arrays. Section 1 explains why it suffices for the original constrained global minimum.
+
+The SHA-256 digests of the two inputs are
+
+\begin{verbatim}
+52d43e4b158a3746fc4847dd54a92c0f4315e3f7fb72c8eb76fdc0383e3642f6  check.py
+4662a228e9200182e13e21dce3f3390e9455bfcbae18d1d929127745b7ce4bc4  certificate.json.gz
+\end{verbatim}
+
+\newpage
+
+\section{Global quantitative bounds for sixteen and twenty balanced spins}
+
+**PC-91027, \(k=4,5\).** Under the assumptions of PROOF.md, change the number of spins to \(N=4k\) and put \(M=N/2\). Let
+\begin{equation*}
+ K=\frac{2^M(M+1)!}{(N-1)!!}p,\qquad
+ K_*=\frac{(4/3)^M(k!)^2}{(N-1)!!}
+       \sum_{j=0}^{k}\binom{k}{j}^2\binom{2j}{j}.
+\end{equation*}
+For \textbf{every} balanced array at either size, the defect \(D\) from Section 2 of PROOF.md satisfies
+\begin{equation*}
+                 K-K_*\ \ge\ \frac{99}{10000}D.                 \tag{5}
+\end{equation*}
+Thus the exact minima for \(p\) are \(9088/229635\) at sixteen spins and \(12032/413343\) at twenty spins. The complete equality cases are \(k\) copies of each tetrahedral vertex, up to rotation and permutation. Combined with the twelve-spin argument, these two certificates establish the conjecture at \(k=3,4,5\).
+
+\subsection{1. The defect bound for arbitrary size}
+
+For \(N=4k\ge12\) and \(d\) the edge count of \(G\), the proof of (2) gives
+\begin{equation*}
+              |m_G-m_G^*|\le\max(9N^3/8,\,d^2+3d)D.            \tag{6}
+\end{equation*}
+Indeed, when \(D\ge16/(9N^3)\) use the trivial bound two. Otherwise symmetry and \(f(1)=0\) bound every row sum of \(f(g_{ij})\) by \(N^2D/2\). In the relation \(g_{ij}\ge 1/2\) each squared distance is bounded by
+\begin{equation*}
+ 2(36/25)N^2 D/2 < 64/(25N)<1/4 .
+\end{equation*}
+Transitivity follows as before. The same \(e_{ij}^2\le 2f(g_{ij})\) gives \(|\sum_j h_{ij}|^2\le N^3D<16/9\). Each class therefore has size \(N/4\). The first-order and higher-order terms contribute at most \(4dD\) and \(d(d-1)D\) respectively.
+
+\subsection{2. An expansion without enumerating all pairings}
+
+Write \(G\) for a loopless multigraph without isolated vertices or leaves. Let \(d=|E(G)|\), \(r_v\) be its vertex degrees, \(m_{vw}\) its edge multiplicities, and \(a(G)\) the order of its vertex automorphism group. Define the formal power series
+\begin{equation*}
+ A(z)=\exp\left(-N\sum_{h\ge1}\frac{(2h-1)!!}{2h}z^h\right),
+ \qquad
+ B_r(z)=-N\sum_{h\ge0}\frac{(r+2h-1)!}{2^h h!}z^h .
+\end{equation*}
+In the graph expansion of \(K\), the coefficient of \(m_G\) is
+\begin{equation*}
+ \frac{1}{a(G)\prod_{v<w}m_{vw}!}
+ \sum_{j=0}^{M-d}
+ \frac{(-1)^{d+j}(N-2d-2j-1)!!}{(N-1)!!}
+  [z^j]\left(A(z)\prod_{v} B_{r_v}(z)\right).                    \tag{7}
+\end{equation*}
+This also gives the constant for the empty graph.
+
+To prove (7), expand the exponential for \(P(t)\) in Section 5 of PROOF.md. A part of size \(l\) supplies a vertex with \(l\) distinguishable Gaussian factors and weight \(-N/l\). First order the vertices, dividing by the factorial of their number. Wick pairings produce loops and ordinary edges. Erase the loops, since every vector has norm one. A vertex with one remaining edge gives zero by balance.
+
+For a fixed labeling of \(G\), suppose vertex \(v\) carries \(h_v\) additional loops. There are \(l_v=r_v+2h_v\) factors at that vertex. The count of pairings with these incidences is
+\begin{equation*}
+          \frac{\prod_v l_v!}
+          {(\prod_v 2^{h_v}h_v!)\,(\prod_{v<w} m_{vw}!)} .
+\end{equation*}
+For each vertex distribute the factors among its incident edges. Divide for swaps within loops, permutations of loops, and permutations of parallel edges matched at both ends. Multiplication by the vertex weights gives the \(B_r\) factors. Each vertex left with loops only contributes \(-N(2h-1)!!/(2h)\) for \(h\) loops. Summing over their number with the exponential factorial gives \(A\). The remaining label count cancels the factorial for the ordinary vertices except for \(a(G)\). This count uses the graph after erasing loops, with the loop counts summed independently on each vertex. The total number of contracted pairs is \(d+j\). Averaging the remaining scalar Gaussian gives the sign and double factorial in (7).
+
+Writing \(A(z)=\sum a_j z^j\), the verifier computes \(a_0=1\) and
+\begin{equation*}
+         j a_j=-\frac N2\sum_{h=1}^j(2h-1)!!\, a_{j-h}
+\end{equation*}
+by logarithmic differentiation. It truncates every series after degree \(M-d\).
+
+The verifier generates all graphs by adjoining one edge at a time, allowing zero, one or two new vertices. A partial graph with more than twice the remaining edge count in leaves cannot end with minimum degree two. For canonical labeling it starts from descending degree classes. At each step it tries each vertex of the first class and splits the remaining classes by decreasing multiplicity to that vertex. The resulting candidate rows depend only on the graph and the chosen vertex sequence. Isomorphisms identify all choices in these recursions, so the lexicographically greatest resulting adjacency tuple is invariant. Distinct outputs cannot describe isomorphic graphs, and each output is a relabeling. The automorphism count separately enumerates degree-preserving permutations, retaining all edge multiplicities.
+
+\subsection{3. Verification}
+
+The certificate identity for each size is
+\begin{equation*}
+ K-K_*-\frac{D}{100}
+  =10^{-22}\left(\sum_\mathrm{blocks}\operatorname{tr}(H Q H^\top A_\mathrm{block})
+                  +\sum_\mathrm{rank} c Z\right)
+      +\sum_G r_G m_G .
+\end{equation*}
+Here all blocks and rank records have the definitions in Sections 4--5 of PROOF.md. There are no stationary terms. For twenty sites one extra block with \(t=3\) uses the ordinary mean Gram matrix over three independent uniform site labels, allowing coincidences. The common denominators for the distinct-pair projection are 1575 and 3249 respectively.
+
+Run check\_more.py in the same directory as n16.json.gz and n20.json.gz with a standard Python 3.11 or newer interpreter.
+
+\begin{verbatim}
+python3 -I -B check_more.py 16
+python3 -I -B check_more.py 20
+\end{verbatim}
+
+The integer and rational checks give the following counts.
+
+\begin{itemize}
+\item Sites \;|\; Positive blocks \;|\; Positive pivots \;|\; Rank records \;|\; Graphs
+\item 16 \;|\; 12 \;|\; 322 \;|\; 463 \;|\; 420
+\item 20 \;|\; 13 \;|\; 835 \;|\; 17176 \;|\; 4446
+\end{itemize}
+
+In both cases the residual has zero tetrahedral value and edge count at most \(M\). Its absolute coefficient sum excluding the constant is respectively
+\begin{equation*}
+ \frac{19477129669271119721}{1277025750000000000000000000000},
+ \qquad
+ \frac{7027825770448158904561}{8956693746000000000000000000000}.
+\end{equation*}
+Both are below \(10^{-8}\). By (6) the residual has modulus at most \(9000\cdot10^{-8}D\). Subtract this from \(D/100\) to obtain (5).
+
+The SHA-256 digests are
+
+\begin{verbatim}
+272d20dee272f9bce4de92e516157fec2c2c6fced3864990a3634a29574738e2  check_more.py
+287f30b8c71b59ae7da7f2e9d15fe7ccd6b4cc738201ff1efb76a518aac6f977  n16.json.gz
+06dd62c7f675fe6d4c85ff3fa45f40420a9d0fa4db9610216f0cbf157b89ec58  n20.json.gz
+\end{verbatim}
+
+\newpage
+
+\section{A quantitative comparison with the second moment}
+
+Let \(N=2m=4k\), \(k\ge6\), and let the unit vectors sum to zero. Write
+\begin{equation*}
+ K=\frac{2^m (m+1)!}{(2m-1)!!}p,\qquad M=\frac1N\sum_i u_i u_i^\top,
+ \qquad \Delta=\|M-I/3\|_F^2 .
+\end{equation*}
+The tetrahedral value is \(K_*\). For every such array
+\begin{equation*}
+ K\ge \frac{(1+1/m)^2}{\sqrt{\det((1+3/(2m))I-M)}},
+ \qquad K\le K_*\quad\Longrightarrow\quad \Delta<\frac{16}{5m}.       \tag{A1}
+\end{equation*}
+The first inequality holds for every even \(N\ge24\). No lower bound on the smallest eigenvalue of \(I-M\) is needed.
+
+\subsection{1. A scalar convex minorant}
+
+For an axis \(e\), let \(z_i=e\cdot u_i\). Independently count successes with probabilities \((1+z_i)/2\). Let \(D_e\) be the probability of \(m\) successes less half the sum of the probabilities at \(m-1,m+1\). Its uniform spherical average is \(p\), as in \#9169 §6. This also follows directly by Fourier inversion. Substitute the inversion angle \(2t\). The centered characteristic function is \(\prod_i(\cos t+i z_i\sin t)\), and the multiplier is \(2\sin^2t\). Averaging over \(e\) therefore gives the Haar integral of \#9169 (1), using even \(N\) to restrict to a hemisphere.
+
+Write \(w=1-\sum_i z_i^2/(2m)\) and \(c_m=(m+1)4^m/\binom{2m}{m}\). We claim
+\begin{equation*}
+        c_m D_e\ge (1+1/m)^2(w+3/(2m))^{-3/2}.                     \tag{A2}
+\end{equation*}
+Hold the sum of any two entries \(z_i,z_j\) fixed and use their squared difference as parameter. By symmetry and separate affinity, the left side is affine. The right side is convex since \(w\) is affine. At the minimum of their difference on \(\sum z_i=0\) choose a vector with the fewest interior entries. If two interior entries differ, the parameter is interior. Concavity makes the endpoint with a boundary entry a minimizer too, which contradicts this choice. Hence all interior entries coincide.
+
+After removing deterministic trials, let \(r=x+y\) trials remain, with required numbers \(x,y\) of successes and failures. Here \(x,y\le m\). If \(r>0\), both counts are positive integers and the common probability is \(x/r\). Set \(v=2xy/r=mw\ge1\). Binomial ratios give
+\begin{equation*}
+ D_e=\binom rx(x/r)^x(y/r)^y\frac{r+2}{2(x+1)(y+1)}.
+\end{equation*}
+By the usual Stirling bounds with logarithmic error between zero and \(1/(12j)\), the binomial factor is at least \((\pi v)^{-1/2}\exp(-1/(6v))\). The central binomial bound \(\binom{2m}m\le4^m/\sqrt{\pi m}\) follows from the same bounds with lower error \(1/(12j+1)\), or Wallis' formula. Also
+\begin{equation*}
+ \frac{r+2}{2(x+1)(y+1)}
+   =\frac1v\frac{1+2/r}{1+(2+2/r)/v}
+   \ge\frac1v\frac{1+1/m}{1+(2+1/m)/v}
+\end{equation*}
+by monotonicity in \(2/r\). It suffices that for \(q=1/v\in[0,1]\)
+\begin{equation*}
+ (1+3q/2)^3 e^{-q/3}\ge (1+25q/12)^2 .
+\end{equation*}
+Replacing the exponential by \(1-q/3\) leaves difference
+\(131q^2/144+9q^3(1-q)/8\). This proves (A2) because \(m\ge12\). If \(r=0\), then \(D_e=1\) and \(w=0\), so the same central binomial bound suffices.
+
+Integrating (A2) yields the first part of (A1). Indeed, the uniform spherical mean of \((e^\top B e)^{-3/2}\) for a positive definite three-dimensional matrix \(B\) equals \((\det B)^{-1/2}\) by the volume of its unit ellipsoid.
+
+\subsection{2. The tetrahedral comparison}
+
+The tetrahedral values satisfy \(K_*<(3/2)^{3/2}\). To see this, recall \(F_j=\sum_{a=0}^j\binom ja^2\binom{2a}a\) from \#9169. By the formula for \(K_*\) in MORE.md, strict increase at step \(j\) is equivalent to
+\begin{equation*}
+ F_j/F_{j-1}>b_j=9(4j-1)(4j-3)/(16j^2).
+\end{equation*}
+This holds at \(j=3\), and the recurrence of \#9169 §5 propagates it for \(j\ge4\), since
+\begin{equation*}
+ \frac{10j^2-10j+3-9(j-1)^2/b_{j-1}}{j^2}-b_j
+ =\frac{128j^2-544j+479}{16j^2(4j-7)(4j-5)}>0.
+\end{equation*}
+For the limit use \#9169 §10, or the arithmetic-geometric mean bound on the absolute Haar integrand for the tetrahedron. In polar angle \(t\in[0,\pi/2]\) this bound is \((1-2\sin^2t/3)^m\). With \(s=\sqrt m\, t\), Stirling and dominated convergence bound the limsup of \(K_*\) by
+\(4\pi^{-1/2}\int_0^\infty s^2 e^{-2s^2/3}\,ds=(3/2)^{3/2}\).
+Here \(\sin t\ge 2t/\pi\) supplies domination.
+
+Write \(H=M-I/3\), \(z=2/3+3/(2m)\). Then
+\begin{equation*}
+ \det(zI-H)=z^3-z\Delta/2-\det H\le z^3-(z/2-1/18)\Delta.
+\end{equation*}
+For negative determinant the eigenvalues are \((-a,b,c)\) with \(b,c>0\), \(b+c=a\le1/3\). Thus \(abc\le a^3/4\le\Delta/18\). If \(K\le K_*\), the first part of (A1) now gives
+\begin{equation*}
+ \Delta < \frac{z^3-(8/27)(1+1/m)^4}{z/2-1/18}<\frac{16}{5m}.
+\end{equation*}
+For the last step put \(h=1/m\le1/12\). After clearing the denominator the difference on the right is
+\(h(2/27-29h/90-473h^2/216+8h^3/27)>0\).
+
+\newpage
+
+\section{The unrestricted twenty-four-spin minimum}
+
+For \(N=24\) and \(m=12\), every balanced array satisfies
+\begin{equation*}
+                 p\ge\frac{12004352}{531972441}.
+\end{equation*}
+Equality requires six copies of each vertex of a regular tetrahedron. We allow all unit vectors, including coincident ones. We use \(K,M,\Delta\) of AXES.md, \(D\) of PROOF.md §2, and a star for tetrahedral evaluation.
+
+\subsection{1. A degree-ten truncated certificate}
+
+For a uniform axis \(e\in S^2\), write \(z_i=e\cdot u_i\), \(A=N^{-1}\sum_i z_i^2\), and \(e_j(z)\) for the elementary symmetric polynomial. Angular averages are denoted by brackets. Averaging the radial Gaussian and independent scalar Gaussian in PROOF.md (1) gives
+\begin{equation*}
+ K=\left\langle\sum_{j=0}^m q_j e_{2j}(z)\right\rangle,\qquad
+ q_j=(-1)^j\frac{(2j+1)!!(N-2j-1)!!}{(N-1)!!}.
+\end{equation*}
+Let \(P\) denote the angular average through \(j=10\). Put \(T=K-P=\langle25e_{24}-e_{22}\rangle\). We certify
+\begin{equation*}
+          P-P_*\ge .052D+.45\Delta,\qquad T_*<.0000071.          \tag{24.1}
+\end{equation*}
+Run check\_partial.py with partial-24.json.gz in the same directory.
+
+\begin{verbatim}
+python3 -I -B check_partial.py 24
+\end{verbatim}
+
+The verifier uses MORE.md formula (7) with summation limited to \(d+j\le10\). Each term with \(d+j\) Wick pairs has precisely \(2(d+j)\) spatial Gaussian factors. Thus the restriction gives \(P\) exactly, keeping the normalization at \(N=24\). The graph sum at the tetrahedron determines \(P_*\). Subtraction from the full tetrahedral value in MORE.md gives \(T_*=27882593/3952023264189\).
+
+The certificate identity of MORE.md §3 applies with left side \(P-P_*-(5/(4N))D-.45\Delta\) and the scale recorded in the data. There are no stationarity constraints. For two marked labels only, take independent uniform labels with replacement. In the notation of PROOF.md §4, set \(B_i=\mathbb E_j U_{ij}\), \(b=\mathbb E_i B_i\). The Gram matrix now uses
+\begin{equation*}
+ U_{ij}-B_i-\epsilon B_j+b,\qquad
+ \mathbb E\|U_{ij}-B_i-\epsilon B_j+b\|^2
+ =\mathbb E\langle Y_{ij},U_{ij}\rangle-2\mathbb E\|B_i\|^2+\|b\|^2.
+\end{equation*}
+Indeed the centered tensor has zero row and column means. For antisymmetric tensors \(b=0\). Polarization gives exactly the coefficients in the verifier.
+
+The check gives 13 positive blocks, 835 positive pivots, 17176 rank records and 4446 graphs. The residual vanishes at the tetrahedron. Its nonconstant absolute coefficient sum is
+\begin{equation*}
+ \frac{157090555771153974149}{446185740000000000000000000000}<10^{-9}.
+\end{equation*}
+Thus its modulus is below \(15552\cdot10^{-9}D\) when \(D>0\), by (6) of MORE.md. This proves (24.1).
+
+\subsection{2. A global bound for the last two terms}
+
+Fix the sum and sum of squares of the 24 real coordinates. Every symmetric multiaffine polynomial attains each extremum at a tuple with at most two distinct values. Indeed, among its extremizers minimize the sum of cubes. If three entries are distinct, vary their product while holding their first two elementary functions fixed. Both directions are possible since the three roots are real and simple. The objective is affine in that product, so it must be constant on this variation. The sum of cubes has slope three, a contradiction. We impose no individual bounds on the coordinates in this argument.
+
+At \(A=1\) the two values, up to a common sign, are \(-1/\sqrt a,\sqrt a\) with multiplicities \(r,24-r\) for \(1\le r\le12\) and \(a=r/(24-r)\). For \(j=11,12\), put
+\begin{equation*}
+  b_{j,r}=\sum_{\ell=0}^r(-1)^\ell\binom r\ell
+                \binom{24-r}{2j-\ell}a^{j-\ell}.
+\end{equation*}
+These are the corresponding \(e_{2j}\). Direct substitution gives
+\begin{equation*}
+ -14\le b_{11,r}\le10,\quad -22/25\le b_{12,r}\le1,\qquad
+ (25b_{12,r}+22)/4+3.7-b_{11,r}>0.
+\end{equation*}
+It follows by homogeneity and the two-value argument that
+\begin{equation*}
+ |e_{22}|\le14 A^{11},\quad |e_{24}|\le A^{12},\qquad
+ 25e_{24}-e_{22}\ge -(3.7+22A)A^{11}-10/4^{11}.                    \tag{24.2}
+\end{equation*}
+For the last inequality use the final positive expression if \(A\ge1/4\), and \(b_{11,r}\le10\) otherwise.
+
+Set \(s=\sqrt{\Delta/6}\) and \(H=M-I/3\). Then
+\begin{equation*}
+ \langle A^j\rangle\le f_j(s)=\int_0^1(1/3+s(3t^2-1))^j\,dt.
+\end{equation*}
+Indeed the Gaussian quadratic moment generating series for \(H\) is
+\(\det(I-zH)^{-1/2}=(1-z^2\Delta/2-z^3\det H)^{-1/2}\), with argument \(z/2\). At fixed squared norm \(\Delta\) the trace-zero eigenvalues give \(|\det H|\le 2s^3\), by maximizing the product or the cubic discriminant. Thus each coefficient is bounded above by the one for \(\operatorname{diag}(-s,-s,2s)\). Passing to angular moments divides by positive radial factors. Expanding \(A^j\) around \(1/3\) proves the claim. The same series shows that \(f_j\) has nonnegative coefficients and no linear term, so it is convex as a function of \(\Delta\).
+
+Assume henceforth \(K\le K_*\). From (A1) of AXES.md we have \(s<.211\). We obtain
+\begin{equation*}
+ .052D+.45\Delta\le T_*-T\le U(s)
+ =3.7 f_{11}(s)+22 f_{12}(s)+10/4^{11}+.0000071 .
+\end{equation*}
+Rational expansion gives \(U(0)<.000072\), \(U(.211)<.046\) and \(U(.008)<.000074\). Convexity first gives \(U(s)\le .000072+.18\Delta\) on the entire interval, whence \(\Delta<.000267\) and \(s<.008\). The chord on the shorter interval gives \(U(s)\le.000072+.006\Delta\), so
+\begin{equation*}
+                      D<.0014,\qquad\Delta<.00017.               \tag{24.3}
+\end{equation*}
+
+\subsection{3. Equal cluster sizes and a nearby regular tetrahedron}
+
+Put \(h_{ij}=(1+3g_{ij})/4\). Then
+\begin{equation*}
+ S=\sum_{i,j} h_{ij}^2(1-h_{ij})=N^2(27/64)D<.3402.
+\end{equation*}
+Declare \(i,j\) neighbors if \(h_{ij}\ge.6\), counting each vertex as its own neighbor. On \([-1/2,1]\) we have
+\begin{equation*}
+ |\mathbf1_{\{h\ge.6\}}-h^2|\le(1.6/.36)h^2(1-h).
+\end{equation*}
+The sum of the nonnegative defects in each row is at most \(S/2\) by symmetry and zero diagonal. Also
+\(\mathbb E_j h_{ij}^2=1/4+(9/16)u_i^\top H u_i\). Since \(\|H\|_\mathrm{op}\le\sqrt{2\Delta/3}<.011\), every neighbor count differs from six by at most \((1.6/.36)\cdot.1701+(9N/16)\cdot.011<1\). Each is therefore six.
+
+At most two unordered neighbor pairs have \(h_{ij}\le.9\), because each costs at least \(2\cdot.081\) in \(S\). Every component has at least six vertices, so contains a vertex with no such pair. Its six neighbors are mutually adjacent by the triangle inequality and \(1-h_{ij}=3|u_i-u_j|^2/8\). Their neighbor counts are exhausted. Hence there are four components of six vertices.
+
+Let \(m_a\) be the four component means. Put \(d_i=u_i-m_{a(i)}\), \(V=\mathbb E_i |d_i|^2\), \(M_0=\mathbb E_i m_{a(i)}m_{a(i)}^\top=M-\mathbb E_i d_i d_i^\top\). Suppose that \(1-h_{ij}\le t\) within components and \(h_{ij}\le c\) between components. Then
+\begin{equation*}
+ \mathbb E[\mathbf1_\mathrm{in}(1-h)]=3V/16,\qquad
+ \mathbb E[\mathbf1_\mathrm{out}h^2]\ge(9/16)\Delta+(2-t)3V/16 .
+\end{equation*}
+The latter follows from \(\mathbb E h^2=1/4+(9/16)\Delta\) by subtracting the internal pairs. Consequently
+\begin{equation*}
+       V\le \frac{9D}{4((1-t)^2+(1-c)(2-t))}.                  \tag{24.4}
+\end{equation*}
+In particular \(V\le2.25D\) initially. Since \(\|M_0-I/3\|_F\le\sqrt\Delta+V\), \(M_0\) is invertible. The four vectors \(v_a=(3M_0)^{-1/2}m_a\) form a regular tetrahedron. Their columns sum to zero and their frame operator is \(4I/3\), which determines their Gram matrix.
+
+We may replace \(t,c\) by
+\begin{equation*}
+          18V,\qquad (3/4)\sqrt{48V}+3(\sqrt\Delta+V)
+\end{equation*}
+respectively. Indeed \(|d_i|+|d_j|\le\sqrt{48V}\) for distinct indices, and \(m_a\cdot m_b=3v_a^\top M_0 v_b\). Applying (24.3)--(24.4) successively gives the following upper bounds.
+
+\begin{itemize}
+\item \(t\) \;|\; \(c\) \;|\; Bound on \(V\)
+\item .4 \;|\; .60 \;|\; \(2.25D\)
+\item .057 \;|\; .342 \;|\; \(1.039D\)
+\item .027 \;|\; .245 \;|\; \(.924D\)
+\end{itemize}
+
+In particular \(\sqrt\Delta+V<.015\). The mean squared displacement from the tetrahedron satisfies
+\begin{equation*}
+ L=\mathbb E_i|u_i-v_{a(i)}|^2
+ =V+\tfrac13\|\sqrt{3M_0}-I\|_F^2
+ \le V+.8(\sqrt\Delta+V)^2
+ \le .94D+1.6\Delta.                                            \tag{24.5}
+\end{equation*}
+For the middle estimate use \(3/(1+\sqrt{1-3\cdot.015})^2<.8\).
+
+\subsection{4. A local bound for the last two terms}
+
+For a symmetric multilinear form on a real finite-dimensional Hilbert space its maximum absolute value on unit vectors equals the diagonal maximum. To see this, take a maximizing tuple maximizing also the squared norm of its sum. For a nonparallel pair \(x,y\), let \(t=x\cdot y\), \(a=(x+y)/|x+y|\), \(b=(x-y)/|x-y|\). Fix the other arguments. Then
+\begin{equation*}
+ F(x,y)=\tfrac{1+t}2 F(a,a)-\tfrac{1-t}2 F(b,b).
+\end{equation*}
+Both diagonal evaluations must attain the maximum in absolute value. Replacing \(x,y\) by \(a,a\) or by \(-a,-a\) strictly increases the norm of the sum for one choice of sign. This proves the assertion.
+
+Apply this to the polarizations of \(-e_{22}\) and \(25e_{24}\) on the balanced scalar subspace with norm squared \(N^{-1}\sum_i z_i^2\). Their norms are at most \(c_{11}=14,c_{12}=25\) by (24.2). Interpolate linearly from \(v_{a(i)}\) to \(u_i\). For every axis and along the chord the squared scalar norm is at most \(1/3+.011\) by convexity. The average squared norm of the projected velocity is \(L/3\).
+
+For each degree \(2j\) term let \(T_j\) denote its angular average. At the tetrahedron the gradient with respect to each site is a common scalar multiple of its vertex by permutation and rotational symmetry. Euler's identity fixes the scalar as \(2jT_{j,*}/N\). Hence the first derivative on our chord equals \(-jLT_{j,*}\). Bound \(|T_{j,*}|\le c_j/3^j\). For the second derivative use the multilinear bound with two velocity arguments and the \(2j(2j-1)\) ordered choices of their positions. Taylor's inequality gives
+\begin{equation*}
+ |T-T_*|\le L\sum_{j=11,12}\frac{jc_j}{3^j}
+      \left(1+(2j-1)(1+.033)^{j-1}\right)<.046L
+\end{equation*}
+when \(L>0\), with equality zero for \(L=0\). By (24.1) and (24.5), our assumption \(K\le K_*\) implies \(0\ge K-K_*\ge .008D+.37\Delta\). Thus \(D=0\), proving the claimed uniqueness. The displayed minimum for \(p\) follows from the formula in MORE.md.
+
+\newpage
+
+\section{The finite interval from 28 through 480 spins}
+
+Let \(N=4k\), \(28\le N\le480\). We prove that among all balanced arrays of \(N\) unit vectors the repeated regular tetrahedron uniquely minimizes the singlet probability, up to rotation and permutation.
+
+As in TWENTYFOUR.md §1, write \(m=N/2\),
+\begin{equation*}
+ K=\frac{2^m(m+1)!}{(N-1)!!}\,p=\sum_{j=0}^m q_j\langle e_{2j}\rangle,\qquad
+ q_j=(-1)^j\frac{(2j+1)!!(N-2j-1)!!}{(N-1)!!}.
+\end{equation*}
+Here \(e_{2j}\) denotes the elementary symmetric polynomial of the scalar projections on a uniform axis \(e\), and brackets denote the angular average. Let \(P\) be the sum through \(j=10\) and \(\mathcal R=K-P\). Stars denote the uniform tetrahedral law. Use the defects
+\begin{equation*}
+ D=E(1-g)(g+1/3)^2,\quad H=M-I/3,\quad
+ M=Euu^\top,\quad\Delta=\|H\|_F^2,\quad F=D+\Delta,
+\end{equation*}
+where \(u,v\) are independent uniform site vectors and \(g=u\cdot v\). All finite decimals below are rational.
+
+\subsection{1. Alignment by the cubic tensor}
+
+Write \(T=Eu^{\otimes3}\). Choose the orientation of the tetrahedron to maximize \(\langle T,T_*\rangle_F\). Use coordinates in which its vertices are the normalized sign triples with positive product. Define
+\begin{equation*}
+ d(u)=2/9-T_*[u,u,u]=\tfrac29(1-3\sqrt3\,u_1u_2u_3),\qquad d=E d(u).
+\end{equation*}
+This is the defect with the second site replaced by a uniform vertex. For a nearest vertex \(v(u)\) put \(L=E|u-v(u)|^2\). Since \(E_*[(u\cdot v+1/3)^2]=4/9\), we have \(L\le4.5d\). We claim
+\begin{equation*}
+ \begin{aligned}
+ D\le.021,\quad\Delta\le.001&\quad\Longrightarrow\quad d\le .57(D+\Delta/12),\\
+ D\le.00285,\quad\Delta\le.00024&\quad\Longrightarrow\quad d\le .52(D+\Delta/12).
+ \end{aligned}                                                   \tag{B1}
+\end{equation*}
+
+We have \(\|T\|^2=2/9+\Delta/3-D\). First point one tetrahedral vertex along an axis \(w\) with \(T[w,w,w]\ge\|T\|^2\), available by averaging. Rotate the other three vertices around it. Since \(T\) is traceless, the circular mean at height \(t\) is \((5t^3-3t)T[w,w,w]/2\) by expansion in axial and transverse coordinates. Thus the average tetrahedral pairing is \(5T[w,w,w]/9\), using heights \(1,-1/3,-1/3,-1/3\). At our optimum this gives \(d<.112\).
+
+In the maximizing coordinates stationarity under the three plane rotations gives \(T_{ijj}=T_{ill}=-T_{iii}/2\) for cyclic \((i,j,l)\). Indeed one maximizes \(Eu_1u_2u_3\) and \(\sum_jT_{ijj}=0\). The all-distinct entries change by \(-\sqrt3\,d/2\) from the tetrahedron. Hence
+\begin{equation*}
+ 2d-D+\Delta/3=\|T-T_*\|^2=\tfrac92 d^2+\tfrac52\sum_i T_{iii}^2.
+\end{equation*}
+For each unit \(u\), direct squaring gives
+\begin{equation*}
+ \sum_{i=1}^3\left(u_i^3-\tfrac23u_i+\tfrac{u_j u_l}{\sqrt3}\right)^2
+   =\tfrac19(1-3\sqrt3 u_1u_2u_3)^2=\tfrac94 d(u)^2,
+\end{equation*}
+with the same cyclic convention. Balance and the off-diagonal entries of \(H\) therefore bound \((\sum T_{iii}^2)^{1/2}\) by \(1.5d+\sqrt{\Delta/6}\). In particular
+\begin{equation*}
+              d(2-10.125d-3.07\sqrt\Delta)\le D+\Delta/12.
+\end{equation*}
+Using first \(d<.112\), then \(d<.028\), gives \(d<.0132\), proving the first bound of (B1) by one more substitution. Under the second hypotheses the first bound gives \(d<.00164\), which gives the second.
+
+We use two consequences. First, writing \(p_a\) for the assigned vertex frequencies and \(v=v(u)\), we have
+\begin{equation*}
+ \max_a|p_a-1/4|\le\tfrac34|Ev|,\qquad
+ |Ev|\le\sqrt{3\Delta/8}+1.25L.                                  \tag{B2}
+\end{equation*}
+Indeed \(v_a\cdot Ev=(4p_a-1)/3\) at each vertex \(v_a\). With \(b=u-v\),
+\(u_i+\sqrt3 u_j u_l=2v_i+\sqrt3 b_j b_l-(3/2)|b|^2 v_i\), since \(v\cdot b=-|b|^2/2\). The last two terms have vector norm at most \(2.5|b|^2\), proving (B2) by averaging.
+
+Second, for any loopless graph without isolated vertices and of at most ten edges,
+\begin{equation*}
+                    |m_G-m_G^*|\le 2000F.                        \tag{B3}
+\end{equation*}
+The graph moments use independent uniform labels as in PROOF.md §2. For \(F\ge.001\) use the bound two. Otherwise \(L\le4.5\cdot.57F\). Interpolate the probability law from the uniform tetrahedron to the site law on the line segment of measures. For the first derivative at the tetrahedron, condition on the replaced site. The resulting polynomial in this argument of degree \(a\), its graph degree, has equal values at all vertices. Its gradient there is radial by tetrahedral symmetry, with norm at most \(a\). Its second derivative along a unit vector on the ball has modulus at most \(a(a-1)\), by the product rule. The first derivative contribution is therefore at most \(a^2L/2\).
+
+For an ordered pair of distinct differentiated sites with degrees \(a,b\), the contribution to the second derivative at any parameter is bounded by \((a+\sqrt3)(b+\sqrt3)L\). Indeed split each law difference into displacement to the assigned vertex and the change of its frequencies. The former integrates lengths with mean at most \(\sqrt L\). The absolute sum of the latter is at most \(\sqrt3|Ev|\le\sqrt{3L}\), using \(p_a-1/4=3v_a\cdot Ev/4\) and \(Eu=0\). The mixed directional derivative of the edge product is at most \(ab\), including derivatives on the same edge. Graphs with leaves give zero by balance. In the remaining graphs there are at most ten vertices, \(\sum a\le20\) and \(a\le10\). Thus the two Taylor costs are at most \(100L\) and \((20+10\sqrt3)^2L/2\). For (B3) use the sharper sum over \textbf{distinct} pairs, subtracting \(\sum(a+\sqrt3)^2\) before adding \(\sum a^2\). The combined bound is at most \((20+10\sqrt3)^2 L/2<2000 F\) for \(F>0\). If \(F=0\) the graph moments agree.
+
+\subsection{2. Eleven fixed graph certificates}
+
+For all sizes in this interval we have
+\begin{equation*}
+ P-P_*\ge b_ND+.449\Delta,\qquad
+ b_N=\frac{1.86-11/(N-3)}{N-1}-.0002.                            \tag{B4}
+\end{equation*}
+Run check\_band.py with check\_partial.py and the eleven files named 'corrected-0.json.gz' through 'corrected-10.json.gz' in the same directory.
+
+\begin{verbatim}
+python3 -I -B check_band.py 0 1 2 3 4 5 6 7 8 9 10
+\end{verbatim}
+
+The certificate target before rounding loss is
+\begin{equation*}
+ B(N)=P-P_*-\frac{1.86-11/(N-3)}{N-1}D-.45\Delta.
+\end{equation*}
+Treat the graph moments as formal symbols. For \(Q(N)=\prod_{a=1,3,\ldots,19}(N-a)\), each coefficient of \(Q(N)B(N)\) is a polynomial of degree at most ten. Indeed in MORE.md (7) restrict to \(d+j\le10\). The formal numerator before multiplication by \(Q\) has degree at most \(d+j\), since each factor \(N\) represents a vertex of degree at least two before erasing loops. The denominator uses the first \(d+j\) factors of \(Q\).
+
+Substitute \(N=(28+480t)/(1+t)\) and multiply by \((1+t)^{10}\). Write \(c_i>0\) for the resulting coefficients for \(Q\) alone. The verifier computes the coefficient of \(t^i\) for the transformed \(QB\), divided by \(c_i\), by Lagrange interpolation at \(N=28,30,\ldots,48\). These sample points only evaluate the rational graph formulas. In particular the tetrahedral graph law stays uniform on four vertices regardless of the sample. The factors in 'coefficients' are exactly \(28-a+(480-a)t\).
+
+Each of the eleven normalized coefficients has the certificate form of TWENTYFOUR.md §1. Each uses 13 positive blocks with 835 verified positive pivots and 17176 vanishing rank terms. The remainder has degree at most ten, vanishes at the tetrahedron, and has nonconstant absolute coefficient sum at most \(10^{-7}\). By (B3), each coefficient is at least \(-.0002F\). For \(t\ge0\) their weighted average with weights proportional to \(c_i t^i\) equals \(B(N)\). At 480 use the leading coefficient. This proves (B4).
+
+\subsection{3. Angular reduction to small defects}
+
+Assume from now on that \(K\le K_*\). Put \(s=\sqrt{\Delta/6}\). By (A1) in AXES.md, \(s^2\le32/(30N)\). For an axis \(e\) write \(A=e^\top M e\). We bound
+\begin{equation*}
+ |q_j e_{2j}(z)|\le C_j A^j,\qquad z=(e\cdot u_i)_{1\le i\le N}.
+\end{equation*}
+Up to \(j=32\) take the exact maximum on the balanced scalar sphere \(A=1\). By the three-coordinate variation in TWENTYFOUR.md §2, for \(1\le r\le m\) compute
+\begin{equation*}
+ F_r(t)=(1-(N-r)t)^r(1+rt)^{N-r}=\sum_i a_i t^i,\quad
+ C_j=|q_j|\max_r\frac{|a_{2j}|}{(r(N-r))^j}.
+\end{equation*}
+Here \(a_0=1,a_1=0\) and
+\begin{equation*}
+ (i+1)a_{i+1}=(N-2r)i a_i-(N-i+1)r(N-r)a_{i-1}
+\end{equation*}
+by logarithmic differentiation. For \(j>32\) we use \(C_j=(m+1)(2j+1)\). Indeed on \(A=1\), arithmetic-geometric mean gives \(|\prod(1+t z_i)|\le(1+|t|^2)^m\). Cauchy's estimate at \(|t|^2=j/(m-j)\) bounds \(|e_{2j}|\) by \((m+1)\binom mj\), since \(j\) is a mode of a binomial with parameters \(m,j/m\). At \(j=m\) take the limiting radius. Finally
+\begin{equation*}
+ |q_j|\binom mj=(2j+1)\binom{2j}j\binom{2m-2j}{m-j}/\binom{2m}m\le 2j+1.
+\end{equation*}
+
+As in TWENTYFOUR.md §2, \(\langle A^j\rangle\le f_j(s)=\int_0^1(1/3+s(3t^2-1))^j\,dt\). The \(f_j\) are nondecreasing and convex in \(6s^2=\Delta\). It follows that
+\begin{equation*}
+ b_N D+.449\Delta\le \mathcal R_*-\mathcal R
+       \le V(s)=\mathcal R_*+\sum_{j=11}^m C_j f_j(s).              \tag{B5}
+\end{equation*}
+For endpoint evaluation let \(U(s)\) bound \(V(s)\) by replacing the part from 33 on, when present, by
+\((m+1)\sum_{j=33}^\infty(2j+1)(1/3+2s)^j\).
+Use the chord between \(U(0)\) and \(U(s_0)\) as an upper bound on **\(V\)** in the variable \(6s^2\), with \(s_0\) the upper rounding of \(\sqrt{32/(30N)}\) to \(10^{-12}\). For each size, if \(\ell\) is the chord slope, then \(\ell<.449\) and \(U(0)<(.449-\ell)\cdot.0006\). Thus \(\Delta<.0006\). Now (B5) has upper bound \(U(.01)\). This gives
+\begin{equation*}
+\begin{array}{c|ccc}
+ N & D\text{ below} &\Delta\text{ below}&\|H\|_\mathrm{op}\text{ below}\\ \hline
+ 28,\ldots,88 &.00285&.00024&.013\\
+ 92,\ldots,480&.021&.0002&.012
+\end{array}                                                     \tag{B6}
+\end{equation*}
+using \(\|H\|_\mathrm{op}\le\sqrt{2\Delta/3}\).
+
+All finite scalar checks from this section onward are in tail\_bound.py, run by
+
+\begin{verbatim}
+python3 -I -B tail_bound.py
+\end{verbatim}
+
+There are 114 sizes. The program uses fractions and integer square roots for all bounds. Floating-point conversions only display results. For \(\mathcal R_*\) it subtracts the first eleven terms from the exact \(K_*\) of MORE.md. In coordinates \(e=(x,y,z)\), with \(i_\mathrm{c}^2=-1\), the four-vertex product is
+\begin{equation*}
+ \prod_{a=1}^4 (1+i_\mathrm{c} t\,e\cdot v_a)
+ =1+\tfrac23 t^2-\tfrac{8 i_\mathrm{c}}{3\sqrt3} xyz t^3+
+       \tfrac19(1-4(x^2y^2+y^2z^2+z^2x^2))t^4.
+\end{equation*}
+Raise it to power \(k\), take the coefficient of \(t^{2j}\) and multiply by \(|q_j|\). With \(2a,b,c\) copies of the cubic, quartic, quadratic terms one has \(3a+2b+c=j\). The routine 'tetra\_factor' uses \(\langle x^{2i}y^{2l}z^{2h}\rangle=(2i-1)!!(2l-1)!!(2h-1)!!/(2i+2l+2h+1)!!\).
+
+\subsection{4. The chord and the largest degrees}
+
+Write \(D_0=D+\Delta/12\). If the assigned counts all equal \(k\), we can interpolate by the straight chord from the assigned vertices to the original array. For any subset \(J\) of degrees, the corresponding portion of \(\mathcal R-\mathcal R_*\) has modulus at most
+\begin{equation*}
+ L \sum_{j\in J} j C_j
+ \left[3^{-j}+\frac{2(2j-1)}3\int_0^1 (1-t)(1/3+t\|H\|_\mathrm{op})^{j-1}dt\right].
+                                                                    \tag{B7}
+\end{equation*}
+This is TWENTYFOUR.md §4, retaining the interpolation parameter in the second derivative. The polarization bound applies on the balanced scalar subspace. At parameter \(t\) the projected squared norm is at most \(1/3+t\|H\|_\mathrm{op}\) by convexity.
+
+For \(N\le88\), (B1) and (B6) give \(Nd<.132\). At every site put \(h=u\cdot v(u)\). Then \(d(u)\le Nd\), so \(h\ge 1-9Nd/4>.70\). In polar coordinates about this vertex,
+\begin{equation*}
+ T_*[u,u,u]=\tfrac29(5h^3-3h)/2+
+    \tfrac{\sqrt2}{9}(1-h^2)^{3/2}\cos(3\varphi)
+\end{equation*}
+by summing over the three remaining vertices with azimuthal separation \(2\pi/3\), measuring \(\varphi\) from one of them. Hence
+\begin{equation*}
+ d(u)\ge |u-v(u)|^2 B(h),\quad
+ B(h)=\frac{1}{9}\left(\frac{5h^2+5h+2}{2}
+                   -\sqrt{(1-h)(1+h)^3/2}\right).
+\end{equation*}
+This is increasing for \(h\ge .70\). Starting at .70, the bounds \(h\ge 1-.132/(2B(h))\) give \(h>.80\) and then \(h>.84\), whence \(B(h)>.46\). By (B1) we have \(L\le1.15D_0\). Formula (B2) now bounds \(\max|p_a-1/4|\) strictly below \(1/88\). Thus all counts equal \(k\). Apply (B7) for \(j=11,\ldots,m\), with the bound .013 in (B6). The program integrates by the binomial theorem, using \(\int_0^1(1-t)t^i\,dt=1/((i+1)(i+2))\). The sum multiplying \(L\), times \(1.15\), is below \(b_N<.1\). This contradicts (B5) unless \(D_0=0\).
+
+Henceforth \(92\le N\le480\). Write \(\mathcal R_{\ge24}\) for the part starting at \(j=24\). We claim
+\begin{equation*}
+ |\mathcal R_{\ge24}-\mathcal R_{\ge24,*}|
+              \le .06D/N+.001\Delta.                              \tag{B8}
+\end{equation*}
+For equal counts the sum multiplying \(L\) in (B7) is below \(3\cdot10^{-6}\), even replacing \(1/3+t\|H\|_\mathrm{op}\) by .346. Equation (B1) gives \(L\le2.565 D_0\). Otherwise (B2) gives
+\begin{equation*}
+ 1/N\le .46\sqrt\Delta+2.405 D_0,\qquad 1/N^2\le .45\Delta+.25 D.
+\end{equation*}
+For the square use \(D_0^2\le.0211 D_0\) and twice the sum of squares. Now bound the left of (B8) by \(2\sum_{j=24}^m C_j(.346)^j<10^{-9}\), hence by \(10^{-9}N^2(.45\Delta+.25D)\). This proves (B8) for both count regimes.
+
+\subsection{5. Angular estimates for the middle degrees}
+
+We compare the remaining degrees \(11\le j\le23\) by coefficient extraction on a circle. Write \(\mu,\tau\) for the empirical and tetrahedral laws, \(\nu=\mu-\tau\), and \(\Pi\) for orthogonal projection onto invariants under the full symmetry group of \(\tau\). Put
+\begin{equation*}
+ \phi_l(e)=\int P_l(e\cdot w)\,d\nu(w)
+\end{equation*}
+with the Legendre polynomials normalized at one. All \(L^2\) norms below use uniform angular probability. We use the following bounds.
+
+\begin{itemize}
+\item \(l\) \;|\; Upper bound on \(\ \;|\; \phi\_l\ \;|\; \_2^2\) \;|\; Upper bound on \(\ \;|\; \Pi\phi\_l\ \;|\; \_2^2\)
+\item 2 \;|\; \(.3\Delta\) \;|\; \(0\)
+\item 3 \;|\; \(25\Delta/84+(5/14)15.75 d^2\) \;|\; \(45d^2/28\)
+\item 4 \;|\; \(D/3+35d/27\) \;|\; \(175d^2/12\)
+\item 5 \;|\; \(4F/11\) \;|\; \(0\)
+\item \(l\ge6\) \;|\; \(1.5 l D_0\) \;|\; \(2.7^2 l(l+1)(3l^2+3l-2)d^2/(8(2l+1))\)
+\end{itemize}
+
+For the first column use the addition formula
+\begin{equation*}
+ (2l+1)\|\phi_l\|_2^2=\iint P_l(u\cdot v)\,d\nu(u)d\nu(v).
+\end{equation*}
+For \(l=2\) this is \(3\Delta/2\). For \(l=3\) the squared norm is \(5\|T-T_*\|^2/14\). The calculation in §1 bounds the tensor norm squared by \((5/6)\Delta+15.75d^2\), using twice the sum of squares. For degrees four and five use the identities
+\begin{equation*}
+\begin{aligned}
+ P_4(z)&=-5z^2/6+35z/27+29/54-(35/8)(z+1/3) f(z),\\
+ P_5(z)&=7z^2/6+2z/9-7/18+(-63z^2/8-21z/8+7/2) f(z),\\
+ f(z)&=(1-z)(z+1/3)^2.
+\end{aligned}
+\end{equation*}
+The increment from \(\tau\otimes\tau\) to \(\mu\otimes\mu\) is at most \(3D\) for \(P_4\) and \(4F\) for \(P_5\). The mixed increment to \(\mu\otimes\tau\) has modulus at most \(35d/6\) for \(P_4\), since its second moment is unchanged. It is zero for \(P_5\) by the invariant calculation below.
+
+For \(l\ge6\), split the law change as in (B3). The angular norm of \(P_l(e\cdot u)-P_l(e\cdot v)\) is at most
+\(\sqrt{l(l+1)/(2(2l+1))}\,|u-v|\), by the addition formula and \(|P'_l(z)|\le P'_l(1)=l(l+1)/2\). The derivative bound follows by telescoping \(P'_{j+1}-P'_{j-1}=(2j+1)P_j\). Thus
+\begin{equation*}
+ \|\phi_l\|_2^2\le\frac{(\sqrt{l(l+1)/2}+\sqrt3)^2}{2l+1}L
+ \le1.5lD_0 ,
+\end{equation*}
+using \(L\le2.565D_0\).
+
+For the invariant column, in degrees \(2,3,4,5\) the dimensions of invariant spherical harmonics are \(0,1,1,0\). Indeed the four tetrahedral coordinates sum to zero. An invariant homogeneous polynomial on that hyperplane extends to a symmetric one by subtracting the mean. Symmetric polynomials there are generated in degrees \(2,3,4\), with the quadratic generator radial. Passing to harmonics removes radial multiples. In degrees three and four the vector \(p_{l,*}(e)=\int P_l(e\cdot v)d\tau(v)\) is nonzero. Its squared norm times \(2l+1\) is \((1+3P_l(-1/3))/4\), respectively \(5/9,7/27\). Pairing with \(\phi_l\) gives the mixed increment divided by \(2l+1\). At degree three that increment is \(-5d/2\), and at degree four we use the bound \(35d/6\). This proves the entries.
+
+In every degree, the projected feature at a moving site \(w\), namely \(\Pi[P_l(e\cdot w)]\), has a common value at all vertices and zero first tangential derivative there. Along a unit-speed great circle the unprojected feature has squared angular norm of the second derivative equal to
+\begin{equation*}
+ \left.\frac{d^4}{dx^4}\frac{P_l(\cos x)}{2l+1}\right|_{x=0}
+ =\frac{l(l+1)(3l^2+3l-2)}{8(2l+1)}.
+\end{equation*}
+Every site has a nearest vertex with inner product at least \(1/3\), by the inradius of the regular tetrahedron. The geodesic length to that vertex is at most \(1.08\) times the chord length. Taylor's inequality and \(1.08^2 L/2\le2.7d\) prove the final entry.
+
+\subsection{6. A complex circle for \(11\le j\le23\)}
+
+Write \(u_0=66/N\le.718,\ R=\sqrt{u_0}\), \(t=R e^{i\theta}\) with \(i^2=-1\). Define, using the logarithm analytic from zero,
+\begin{equation*}
+ B_\alpha(t,e)=\exp\left(N\int\log(1+t\,e\cdot w)\,d[(1-\alpha)\tau+\alpha\mu](w)\right),
+ \quad \psi(t,e)=\int\log(1+t\,e\cdot w)\,d\nu(w).
+\end{equation*}
+At \(\alpha=1,0\) these are the two product polynomials \(B_1,B_0\). The coefficients of \(t^{2j}\) are precisely the required elementary functions. If \(|B_\alpha|\le M_t\) uniformly in \(e,0\le\alpha\le1\), Taylor expansion in \(\alpha\) gives
+\begin{equation*}
+ |\langle B_1-B_0\rangle|\le M_t\big(N\|\Pi\psi\|_2+N^2\|\psi\|_2^2/2\big).
+                                                                    \tag{B9}
+\end{equation*}
+Indeed \(B_0\) is invariant. Only the first variation uses the invariant projection.
+
+\subsubsection{6.1. Angular sectors on the circle}
+
+By symmetry reduce to \(\theta\in[0,\pi/2]\). We use the following intervals. Each \(a\) bounds \(\cos\theta\) below and \(b\) bounds \(\max(\cos 2\theta,0)\) above.
+
+\begin{itemize}
+\item Interval \;|\; Fraction of circle \;|\; \(a\) \;|\; \(b\)
+\item \([\pi/4,\pi/2]\) \;|\; \(1/2\) \;|\; 0 \;|\; 0
+\item \([\pi/6,\pi/4]\) \;|\; \(1/6\) \;|\; .7071 \;|\; .5
+\item \([\pi/12,\pi/6]\) \;|\; \(1/6\) \;|\; .866 \;|\; .867
+\item \([0,\pi/12]\) \;|\; \(1/6\) \;|\; .9659 \;|\; 1
+\end{itemize}
+
+Let \(Z=e\cdot w\) under the interpolated law. Then \(EZ=0\), \(.32\le A=EZ^2\le .346\) by (B6). Also \(|EZ^3|\le A(1-A)\) by averaging \((1-Z)(Z+A)^2\ge0\) and reflecting. For \(Y=|1+tZ|^2\),
+\begin{equation*}
+ EY=1+u_0 A,\quad
+ \operatorname{Var}Y\ge (EYZ)^2/A
+ \ge .32(2Ra-.68u_0)_+^2 .
+\end{equation*}
+The relative deviation \(Y/EY-1\) lies in \((-1,2]\), since \(Y\le(1+R)^2\) and \(EY\ge1+.32u_0\). On that interval \(\log(1+x)\le x-x^2/6\), by differentiation. Thus we can take
+\begin{equation*}
+ M_t=(1+.346u_0)^m e^{-v_a},\qquad
+ v_a=\frac{.32N(2Ra-.68u_0)_+^2}{12(1+.346u_0)^2}.                 \tag{B10}
+\end{equation*}
+
+\subsubsection{6.2. Coefficient bounds}
+
+In the expansion of \(\psi\), the coefficient of \(\phi_l\) for \(l\ge2\) has squared modulus bounded by
+\begin{equation*}
+ A_l=\frac{4^l u_0^l}{l^2\binom{2l}l^2}
+ \left(\sum_{j\ge0}
+ \frac{(l/2)_j((l+1)/2)_j}{(l+3/2)_j j!}(u_0 b)^j\right)^2.
+                                                                    \tag{B11}
+\end{equation*}
+The degree zero and one changes vanish by mass and balance. To verify (B11), project the logarithm power series onto \(P_l\) as in HARMONIC.md §2. Before taking the modulus, the coefficient is
+\begin{equation*}
+ \frac{(-1)^{l+1}2^l t^l}{l\binom{2l}l}
+       E(1-t^2 S)^{-l/2},
+ \quad S\sim \operatorname{Beta}((l+1)/2,(l+2)/2).
+\end{equation*}
+Use \(|1-t^2 S|\ge1-u_0 bS\) and expand the resulting positive series. Orthogonal projections onto tetrahedral invariants preserve each harmonic degree, so squared bounds for the degrees add in both norms in (B9).
+
+For \(l\le24\) the routine 'legendre\_square' includes terms through \(j=120\), plus three times the last term. Indeed the ratio for the step from \(j\) to \(j+1\) is at most
+\(.718(1+24\cdot25/(4j^2))<.75\) for \(j\ge120\).
+For \(l\ge25\) use the bound \(A_l\le 5(.31)^l\). To see this, the positive majorant in (B11) is largest at \(b=1\). Rodrigues' formula with \(l\) integrations by parts bounds its square root by
+\begin{equation*}
+ \frac{2l+1}{2l}\int_{-1}^1
+       \left(\frac{R(1-x^2)}{2(1-Rx)}\right)^l\,dx
+ \le\frac{2l+1}{l}\left(\frac{R}{1+\sqrt{1-u_0}}\right)^l.
+\end{equation*}
+The last base has square below .31. Thus the contribution from \(l\ge25\) in either column of §5, divided by \(d^2\) for the invariant column or \(D_0\) for the other, is bounded by
+\(10\sum_{l\ge25}l^3(.31)^l<10^{-7}\).
+The same inequalities apply by multiplication at zero.
+
+\subsubsection{6.3. Final scalar estimates}
+
+For each sector form \(I_b^2\) by multiplying \(A_l\) by the invariant column of §5 after removing \(d^2\) and summing through degree 24, plus \(10^{-7}\). Put
+\begin{equation*}
+ C_b=1.5\sum_{l=6}^{24} l A_l+10^{-7}.
+\end{equation*}
+With \(d\le.57D_0<.013\), (B9) divided by \(M_t\) is bounded by
+\begin{equation*}
+\begin{aligned}
+ S_b(D,\Delta)={}& .57D_0\left[NI_b+\frac{N^2}2
+       \left(\frac5{14}15.75\cdot.013 A_3+\frac{35}{27}A_4\right)\right]\\
+ &+\frac{N^2}2\left[D_0 C_b+.3\Delta A_2+\frac{25}{84}\Delta A_3
+                          +(D/3) A_4+\frac4{11} F A_5\right].
+\end{aligned}
+\end{equation*}
+All coefficients are nonnegative. The routine 'contour' sums the sector estimates with their fractions \(w_a\) and checks
+\begin{equation*}
+ (1+.346u_0)^m\left(\sum_{j=11}^{23}|q_j|u_0^{-j}\right)
+       \sum_{a,b} w_a e^{-v_a} S_b(D,\Delta)
+ \ \le\ 1.6 D/N+.4\Delta.                                      \tag{B12}
+\end{equation*}
+It checks the two coefficients separately. It rounds \(R\) down at step \(10^{-12}\) in (B10), then upper bounds the exponential by \(1/\sum_{i=0}^{20}v_a^i/i!\). Series terms, squared bounds and attenuation factors can be rounded upward at \(10^{-15}\), and the square root in \(I_b\) at \(10^{-12}\). The largest computed coefficient bounds are below \(1.212/N\) and .060 respectively.
+
+Cauchy's coefficient formula bounds the absolute difference in degrees \(11\) through \(23\) by the left side of (B12). Together with (B8) this gives
+\begin{equation*}
+         |\mathcal R-\mathcal R_*|\le 1.66D/N+.401\Delta.
+\end{equation*}
+Since \(Nb_N>1.72\) for every size in this last range, (B5) implies \(D=\Delta=0\). By the zero-defect characterization in PROOF.md §2, with multiplicity \(N/4\), the entire interval has the claimed unique minimizer.
+
+\newpage
+
+\section{A finite cutoff for the tetrahedral singlet comparison}
+
+For every integer \(k\ge576\), the answer to \textbf{PC-91027} is affirmative, including the stated uniqueness. We give an explicit stability estimate in the region that can contain a minimizer. The proof uses AXES.md and the small rational sums in cap.py. It makes the asymptotic comparison in Zhang and Cui's \#9169 effective. The cases \(k=3,4,5\) have separate finite certificates.
+
+\subsection{1. Notation and quantitative alignment}
+
+Set \(N=4k\ge2304,\ h=N^{-1/2}\le1/48\). Let \(\mu\) denote the empirical law of an arbitrary balanced array. All expectations without a subscript use independent draws from this law. Put
+\begin{equation*}
+ M=Euu^\top,\quad H=M-I/3,\quad \Delta=\|H\|_F^2,\quad
+ T=Eu^{\otimes3},\quad Q_{ij}=\sum_{ab}T_{iab}T_{jab},\quad C=\|T\|_F^2 .
+\end{equation*}
+For \(g=u\cdot v\) define
+\begin{equation*}
+ D=E(1-g)(g+1/3)^2=2/9+\Delta/3-C,\qquad F=D+\Delta.
+\end{equation*}
+We may suppose
+\begin{equation*}
+ \Delta\le 6.4/N,\qquad \|H\|_\mathrm{op}\le\sqrt{2\Delta/3}\le .044,
+ \qquad \|M\|_\mathrm{op}\le .38.                                     \tag{1}
+\end{equation*}
+Indeed the first bound holds by (A1) at every array with probability no larger than the tetrahedral value. The others follow since \(H\) is traceless. Every terminating decimal in the proof denotes an exact rational number.
+
+There is a uniform law \(\tau\) on a regular tetrahedron such that, writing stars for quantities of this law and \(v(u)\) for a nearest vertex,
+\begin{equation*}
+      \|T-T_*\|_F^2\le16F,\qquad E|u-v(u)|^2\le39F.                  \tag{2}
+\end{equation*}
+
+Choose a pole whose mean defect against \(\mu\) is at most \(D\), by averaging over poles in the array. Use it as the third coordinate axis. Write \(t=u_3,\ w=u_1+i u_2,\ A=E t^2=1/3+a\), and
+\begin{equation*}
+ p=Et^3,\qquad l=Et^2 w,\qquad b=Etw^2,\qquad c=Ew^3,\qquad
+ f=E(1-t)(t+1/3)^2=2/9+a/3-p\le D.
+\end{equation*}
+A traceless symmetric cubic tensor has squared norm
+\begin{equation*}
+ C=\tfrac52p^2+\tfrac{15}4|l|^2+\tfrac32|b|^2+\tfrac14|c|^2.
+\end{equation*}
+This follows by grouping entries according to their number of third indices. In particular the planar part has squared norm \(3|l|^2/4+|c|^2/4\). The tetrahedron with a vertex at the pole has \(p_*=2/9,\ l_*=b_*=0,\ |c_*|^2/4=8/81\). Rotate it around the pole so \(c_*\) has the same phase as \(c\), with arbitrary choice at zero.
+
+Let \(J\) be the squared difference in the first three terms of the norm, using \(p-p_*,l,b\). Write
+\begin{equation*}
+ l=E(t+1/3)(t-1)w+\tfrac23Etw,\qquad b=E(t+1/3)w^2-\tfrac13Ew^2 .
+\end{equation*}
+Cauchy--Schwarz for the first expectations and the Euclidean triangle inequality give
+\begin{equation*}
+ \sqrt J\le
+ \sqrt{f[(5/2)f+(15/4)(1-A+p)+(3/2)(1-A-p)]}
+ +\sqrt{5a^2/18+(5/3)|Etw|^2+|Ew^2|^2/6}.
+\end{equation*}
+The first bracket is \(4+f/4-9a/2\le4.26\) using \(D\le2/9+\Delta/3\). The second radicand is at most \(5\Delta/6\) by the entries of \(H\). Hence \(J\le5.1 F\). If \(F\ge .01\), then \(|c|\le1\) gives \((|c|-|c_*|)^2/4\le8/81\le10F\). Otherwise
+\begin{equation*}
+ \left|(|c|^2-|c_*|^2)/4\right|
+ =\left|-D+\Delta/3-J-(10/9)(p-p_*)\right|
+ \le 6.1 F+.303\sqrt F .
+\end{equation*}
+Here the terms \(-D+(10/9) f+\Delta/3\) have modulus at most \(F\). Divide the square of the last bound by \(8/81\) to bound \((|c|-|c_*|)^2/4\). This proves the tensor bound in (2).
+
+Average the defect of \(u\) against the four vertices. The result is at least \((4/9)(1-u\cdot v(u))\), since the average of the squared factor is \(4/9\). Its mean over \(\mu\) is \(2/9-\langle T,T_*\rangle=(D-\Delta/3+\|T-T_*\|_F^2)/2\). This gives the distance estimate in (2).
+
+\subsection{2. Integral and remainder outside the central interval}
+
+Use the Haar coordinates of \#9169 §8, with \(r\) the radius and \(e\) a uniform axis. Write angular average as \(\langle\cdot\rangle\) and set \(x=r/h\). Compare
+\begin{equation*}
+ \mathcal{J}=\frac{1}{Z}\int_0^\infty x^2
+   \left\langle\mathrm{Re}\prod_{j=1}^N(1+i r e\cdot u_j)\right\rangle
+     \frac{dx}{(1+r^2)^{N/2+2}},\qquad
+ Z=\int_0^\infty x^2 e^{-x^2/3}\,dx=\frac{3\sqrt{3\pi}}4.
+\end{equation*}
+The probability in the question is \(4h^3 Z\mathcal{J}/\pi\). We will show
+\begin{equation*}
+        \mathcal{J}-\mathcal{J}_*\ \ge\ .1(\Delta+D/N)                    \tag{3}
+\end{equation*}
+under (1).
+
+For \(r\ge .27\) the contribution to the difference has modulus below \(.01F/N\). To verify this, absorb one denominator \(\sqrt{1+r^2}\) into each linear factor. By \(1-z\le e^{-z}\) applied to squared moduli, any product missing at most two factors is bounded by
+\begin{equation*}
+ \exp\!\left(1-\tfrac N2(1-.38)\frac{r^2}{1+r^2}\right)
+ \le \exp(1-.02N).
+\end{equation*}
+When each vertex has count k, this holds throughout the straight chords from the assigned vertices, since the second moment along a chord is bounded in matrix order by the interpolated second moments. If a vertex has a count different from \(k\), then \(1/N\le(3/4)|E v(u)|\le(3/4)\sqrt{39F}\), by taking its dot product with the mean vertex. In this case use the absolute product bounds at the original array and the uniform repeated tetrahedron.
+
+Otherwise the vertices start at a genuine repeated tetrahedron. The first derivative of the angular average at that endpoint vanishes on tangential velocities by the stabilizer at each vertex. Its radial contribution is at most \(\exp(1-.02N)\sum_i|u_i-v_i|^2/2\), since \(v_i\cdot(u_i-v_i)=-|u_i-v_i|^2/2\). The second derivative is bounded by \(\exp(1-.02N)(\sum_i |u_i-v_i|)^2\). Thus (2) and \(\int_0^\infty r^2(1+r^2)^{-2}\,dr=\pi/4\) bound either case by \(200N^{7/2}e^{-.02N}F\). The claimed bound follows at \(2304\) and then by monotonicity.
+
+On \(0\le r\le .27\) absorb the baseline into the positive radial integration measure
+\begin{equation*}
+ d\eta=\frac{x^2}{Z}\frac{e^{Nr^2/6}}{(1+r^2)^{N/2+2}}\,dx,
+ \qquad I_d=\int_{x\le .27/h}x^d\,d\eta.
+\end{equation*}
+For even \(d\) the bounds used below are
+\begin{equation*}
+ I_d\le L_d=\frac{109}{100}\frac{(d+1)!!}{(.630)^{d/2}},\qquad
+ I_4>33,\quad I_6>350.                                              \tag{4}
+\end{equation*}
+Indeed \(\log(1+r^2)-r^2/3\) lies between \(2r^2/3-r^4/2\) and \(2r^2/3\), by integrating \(1/(1+s)\). Hence the weight after \(x^2/Z\) is between \(e^{-(1/3+2/N)x^2}\) and \(e^{-.315x^2}\). For the lower bound integrate the full Gaussian first and subtract the part \(x\ge12\), costing less than \(10^{-5}\) for \(d=4,6\) by domination by \(e^{-24}e^{-x^2/6}\). For the upper bound use \((3\cdot .315)^{-3/2}<109/100\). In particular
+\begin{equation*}
+     (I_4,I_6,I_8,I_{10},I_{12})<(42,458,6540,115000,2360000)
+\end{equation*}
+componentwise. The same upper estimate with rate \(.293\) and prefactor \(5/4\) gives bounds \(10100,190000\) for the moments of degrees eight and ten with the extra factor \(e^{.022x^2}\).
+
+\subsection{3. Five linear features of the measure}
+
+Let \(m_j=E(e\cdot u)^j,\ a_e=m_2-1/3,\ A=x^2 a_e/2\). In this and subsequent sections \(A\) denotes this angular variable. The central integrand after extracting \(d\eta\) is
+\begin{equation*}
+             e^A \Phi,\qquad \Phi=e^{W+U}\cos(Y+V+B).
+\end{equation*}
+For \(z=e\cdot u\), put
+\begin{equation*}
+\begin{aligned}
+ U&=-Nr^4 m_4/4, & W+U&=\tfrac N2 E[\log(1+r^2 z^2)-r^2 z^2]
+                     ,\\
+ B&=-Nr^3 m_3/3,\quad V=Nr^5m_5/5,
+ &Y+V+B&=N E[\arctan(rz)-rz].
+\end{aligned}
+\end{equation*}
+Balance gives the displayed representation. In particular \(0\le W\le -U\). Put \(\nu=\mu-\tau\). The estimates in the next table hold at every point of the segment between \(\mu\) and \(\tau\). Each feature \(Z_j\), in the indicated order, is normalized here by dividing by \(Nr^{d_j}=h^{w_j}x^{d_j}\), where \(w_j=d_j-2\) is its grade. The columns are bounds for
+\begin{equation*}
+ \|Z_j\|_\infty,\qquad
+ \|Z_j(\nu)\|_{L^2(e)}/\sqrt F,\qquad
+ |\langle G(e) Z_j(\nu)\rangle|/F
+\end{equation*}
+after this normalization. In the last bound \(G\) is any tetrahedrally invariant function of modulus at most one. Ratios state inequalities by multiplication, also at zero.
+
+\begin{itemize}
+\item Feature \;|\; \(d_j\) \;|\; \(w_j\) \;|\; Supremum \;|\; Difference \;|\; Invariant integral
+\item \(W\) \;|\; 6 \;|\; 4 \;|\; .064 \;|\; 2.3 \;|\; 17
+\item \(U\) \;|\; 4 \;|\; 2 \;|\; .096 \;|\; .57 \;|\; 16
+\item \(Y\) \;|\; 7 \;|\; 5 \;|\; .055 \;|\; 2.1 \;|\; 18
+\item \(V\) \;|\; 5 \;|\; 3 \;|\; \(1/15\) \;|\; .46 \;|\; 17
+\item \(B\) \;|\; 3 \;|\; 1 \;|\; \(1/12\) \;|\; .32 \;|\; 15
+\end{itemize}
+
+Each normalized feature is an average of a function \(f_j(z)\) with
+\begin{equation*}
+ |f_j(z)|\le |z|^{d_j}/d_j,\quad
+ |f'_j(z)|\le |z|^{d_j-1},\quad |f''_j(z)|\le(d_j-1)|z|^{d_j-2}.
+\end{equation*}
+Indeed the two remainder derivatives have absolute values \(|z|^{d_j-1}/(1+r^2z^2)\). Use \(E z^2\le .38\) for the first three suprema. For \(V,B\) use balance and \(|z^5-2z/3|\le1/3,\ |z^3-3z/4|\le1/4\), respectively. Also
+\begin{equation*}
+       |W+U|\le .096Nr^4,\qquad |Y+V+B|\le Nr^3/12.                \tag{5}
+\end{equation*}
+For the latter integrate \(z^3/(1+r^2 s^2 z^2)\) with weight \(s^2\,ds\) on \([0,1]\). For \(c\ge0\) subtract \(3z/(4(1+c))\) from \(z^3/(1+cz^2)\). Its modulus is at most \(1/4\) for \(c\le .27^2\). Indeed on \(z\in[0,1]\) the maximum is at an endpoint by convexity, and the negative part is bounded by \((3z/4-z^3)_+/(1+c)\).
+
+For the invariant integral set \(\psi(u)=\langle G f_j(e\cdot u)\rangle\). Its values on the four vertices coincide and its gradient at a vertex is radial, by the stabilizer. Its radial derivative there has modulus at most \(1/(d_j+1)\). The directional second derivatives on the unit ball have modulus at most \((d_j-1)/(d_j+1)\), since
+\(\langle|e\cdot u|^{d_j-2}|e\cdot v|^2\rangle\le1/(d_j+1)\)
+for unit vectors by Hölder. Taylor expansion along the chord from \(v(u)\) gives the last column by (2), using \(39d_j/[2(d_j+1)]\).
+
+To estimate the middle column, subtract the affine function interpolating \(f_j(e\cdot v)\) at the four vertices. Its linear coefficient is \(3 E_\tau v f_j(e\cdot v)\). In any unit direction its \(L^2(e)\) norm is at most \(\sqrt3/(d_j\sqrt{2d_j+1})\) by Cauchy--Schwarz. The directional derivative of \(f_j(e\cdot u)\) on the chord has \(L^2\) norm at most \(1/\sqrt{2d_j+1}\) by Hölder. Since \(\nu\) kills affine functions, (2) now gives the bounds for \(W,Y\) using
+\(\sqrt{39}(1+\sqrt3/d_j)/\sqrt{2d_j+1}\).
+
+For \(B\), spherical contraction of the traceless tensor difference gives squared norm \((2/315)\|T-T_*\|_F^2\) after normalization. For \(U,V\) use the Legendre identities
+\begin{equation*}
+ z^4/4=1/20+P_2(z)/7+2P_4(z)/35,\qquad
+ z^5/5=3z/35+4P_3(z)/45+8P_5(z)/315.
+\end{equation*}
+For any degree \(j\ge1\), the same affine interpolation argument gives
+\begin{equation*}
+ \Big\|\int P_j(e\cdot u)\,d\nu(u)\Big\|_2
+ \le \sqrt{39F}\left(
+     \sqrt{\frac{j(j+1)}{2(2j+1)}}+
+     \sqrt{\frac{3(1-P_j(-1/3))}{4(2j+1)}}\right).                \tag{6}
+\end{equation*}
+In fact the angular product of two such functions at \(u,v\) is \(P_j(u\cdot v)/(2j+1)\) by the addition formula. The first term in (6) bounds the difference along a chord by \(1-P_j(t)\le (1-t)j(j+1)/2\). This follows from the derivative expansion in lower Legendre polynomials with positive coefficients and \(|P_l|\le1\). The second term is the directional norm of the affine interpolant by the four-vertex Gram matrix. Use (6) at \(j=4,5\), and use the sharper degree-two and degree-three bounds
+\(\tfrac32\sqrt{2\Delta/15}\) and \(\tfrac52\sqrt{(2/35)16F}\). These give the stated middle column.
+
+\subsection{4. A finite bound for the Taylor remainders}
+
+Let \(\Phi_{\le j}\) be the Taylor polynomial of \(\Phi\) in the five features, including all terms of grade at most \(j\). The two polynomials needed are
+\begin{equation*}
+ \Phi_{\le2}=1+U-B^2/2,\qquad
+ \Phi_{\le4}=\Phi_{\le2}+W+U^2/2-BV-UB^2/2+B^4/24 .
+\end{equation*}
+Write \(R_j=\Phi-\Phi_{\le j}\). We claim
+\begin{equation*}
+\begin{aligned}
+ \left|\int \langle R_4-R_{4,*}\rangle\,d\eta\right| &\le .75 F/N,\\
+ \left|\int \langle A R_2\rangle\,d\eta\right| &\le .07\sqrt{\Delta F/N}.  \end{aligned}\tag{7}
+\end{equation*}
+All integrals with \(d\eta\) are over the central interval. Here is the calculation using cap.py, which needs only integer and rational arithmetic.
+
+For the first line differentiate \(R_4\) on the probability segment from \(\tau\) to \(\mu\). The initial first derivative uses the invariant integral column because the differentiated coefficient is invariant there. The integral Taylor remainder uses the difference column for each of two factors by Cauchy--Schwarz. Its weight integrates to \(1/2\), so an unordered pair of different features has multiplier one and a double index has multiplier \(1/2\). For the second line, \(\langle A R_{2,*}\rangle=0\) since the angular integral of \(ee^\top R_{2,*}\) is scalar and \(H\) is traceless. Differentiate once on the segment, keeping \(A\) fixed. Use the difference column together with \(\|A\|_2=x^2\sqrt{\Delta/30}\le .183x^2\sqrt\Delta\).
+
+For clarity, the following rule specifies the sums completely. Given a list \(I\) of one or two differentiation indices, the derivative of \(R_j\) in those variables is the Taylor remainder of the corresponding derivative of \(\Phi\), with remaining grade budget \(g=j-\sum_{i\in I}w_i\). The derivative of \(\Phi\) itself has the same exponential times the cosine shifted by \(s\pi/2\), where \(s\) counts imaginary indices \(Y,V,B\) in \(I\).
+
+Expand successively in the table order. At a given variable of grade \(w\), take \(p=\max(0,1+\lfloor g/w\rfloor)\). For each \(a=0,\ldots,p-1\), keep power \(a\) with divisor \(a!\) and continue to the next variable with budget \(g-aw\). The remaining error term terminates this branch with power \(p\) and divisor \(p!\). Indeed along this Taylor segment \(W+U\le0\), since \(W\) is expanded to zero before \(U\). Hence the exponential can be bounded by one. At \(p=0\) use the unexpanded function. If the net number of imaginary derivatives, including the current and earlier Taylor powers, is odd, the trigonometric factor is bounded by the sum of the moduli of remaining imaginary arguments. Include the present argument if imaginary, with an extra divisor \(p+1\) when selecting it. This follows from the mean Taylor parameter \(1/(p+1)\) in the integral remainder. This is the routine 'remainders'.
+
+In each resulting term let \(w_\mathrm{tot},d_\mathrm{tot}\) sum the grades and degrees of all powers, including the derivative list and any extra sine factor. Multiply the indicated derivative constants by the supremum column for each Taylor power, then divide by the prescribed divisors. Finally multiply by
+\begin{equation*}
+  48^{-(w_\mathrm{tot}-2+b)}L_{d_\mathrm{tot}+2b}
+\end{equation*}
+with \(b=0\) on the first line and \(b=1\) on the second. This uses (4), \(h\le1/48\), and division by \(F/N\) or \(\sqrt{\Delta F/N}\), respectively. Each total grade is even and exceeds the polynomial cutoff. The rational checks bound the three contributions by \(.599,.149,.069\), which proves (7).
+
+\subsection{5. Exact retained contractions}
+
+We record the angular comparisons before assembling the estimates. Let \(S=E g^4\). We have
+\begin{equation*}
+ C-C_*=-D+\Delta/3,\qquad S-S_*\ge-4D/3+2\Delta/3 .
+\end{equation*}
+For the second identity with inequality, square \(\epsilon=(g-1)(g+1/3)=g^2-2g/3-1/3\) and average. Equality holds for tetrahedral data. Also \(E\epsilon^2\le2D\), so
+\begin{equation*}
+ Q=\tfrac23 M^2+ E[\epsilon u v^\top],\qquad
+ -.54\sqrt{D\Delta}\le \mathrm{tr}(HQ)\le .5\Delta+.54\sqrt{D\Delta}.    \tag{8}
+\end{equation*}
+Indeed \(Q=E[g^2uv^\top]\), and \(E(u^\top H v)^2\le\|M\|_\mathrm{op}^2\Delta\). For the main term use \(\mathrm{tr}(HM^2)=2\Delta/3+\mathrm{tr}(H^3)\) and (1).
+
+The angular contractions used here are
+\begin{equation*}
+\begin{array}{ll}
+ \langle a_e^2\rangle=2\Delta/15,&\langle a_e m_4\rangle=12\Delta/105,\\
+ \langle m_3^2\rangle=6C/105,&\langle a_e m_3^2\rangle=36\mathrm{tr}(HQ)/945,\\
+ \langle m_4^2\rangle=(9+72\mathrm{tr}(M^2)+24 S)/945,&
+ \langle m_3 m_5\rangle=60 C/945,\\[2pt]
+ 11!!\langle m_4 m_3^2\rangle
+ =18C+216\mathrm{tr}(MQ)+216 E\|T[u,u]\|^2,\\
+ 13!!\langle m_3^4\rangle
+ =756 C^2+648\mathrm{tr}(Q^2).
+\end{array}                                                       \tag{9}
+\end{equation*}
+Here \(T[u,u]=E_v(v\cdot u)^2v\). The entries follow by Gaussian pairing, dividing each mean of degree \(2d\) by \((2d+1)!!\). For the first three lines, pairings tracing \(H\) or a cubic tensor vanish. In the fourth line the number of edges between the cubic tensors can be three, two or one, giving \(18,216,216\) pairings respectively.
+
+For the last line view the four cubic factors as vertices of a loopless 3-regular multigraph. Opposite edges have the same multiplicity. The triples \((3,0,0),(2,1,0),(1,1,1)\) up to permutation give \(108,1944,1296\) pairings. The corresponding contractions are \(C^2,\mathrm{tr}(Q^2),J_4\), where \(J_4\) is the mean of the six-edge product on four independent labels. Multiply the vanishing four-vector Gram determinant by \(g_{12}g_{34}\). Terms with fixed points average to zero by balance. The three double transpositions give \(C^2+2\mathrm{tr}(Q^2)\), and the six negative four-cycles give \(-4\mathrm{tr}(Q^2)-2J_4\). Substitution gives (9).
+
+In particular \(E\|T[u,u]\|^2\ge (E\, u\cdot T[u,u])^2=C^2\), and \(\mathrm{tr}(Q^2)\ge C^2/3\). Both attain equality on the tetrahedron by symmetry. Thus the differences in the last two lines of (9), keeping the indicated factors on the left, are at least
+\begin{equation*}
+       -186D-117\sqrt{D\Delta},\qquad -432D.                         \tag{10}
+\end{equation*}
+Indeed \(C_*=2/9\) gives \(C^2-C_*^2\ge-4D/9\). Use \(\mathrm{tr}(MQ)=C/3+\mathrm{tr}(HQ)\) and (8).
+
+\subsection{6. Summation}
+
+Write \(P=\Delta,\ R=D/N,\ Z_1=\sqrt{\Delta F/N}\). Decompose
+\begin{equation*}
+ e^A\Phi-\Phi_*=(e^A-1-A)\Phi+A\Phi_{\le2}
+ +(\Phi_{\le4}-\Phi_{\le4,*})+A R_2+(R_4-R_{4,*}).
+\end{equation*}
+
+First, \(e^A-1-A\) lies between \(A^2/2-|A|^3/6\) and \(A^2 e^{A_+}/2\). By (5),
+\(1-\Phi\le (.096x^4+x^6/288)/N\), and \(|A|\le .022 x^2\). Thus the integrated first term is at least
+\begin{equation*}
+ P\left(\frac{33}{60}-\frac{.022\cdot458}{180}
+       -\frac{.096\cdot10100+190000/288}{60N}\right)>.47P
+\end{equation*}
+when \(P>0\), with the non-strict bound always.
+
+Second, the mean of \(A\) is zero. The means of \(AU\) and \(-AB^2/2\) integrate to
+\begin{equation*}
+       -\frac{I_6}{70N}P-\frac{I_8}{945N}\mathrm{tr}(HQ)
+       \ge -.005P-.08Z_1
+\end{equation*}
+by (8) and \(h\le1/48\).
+
+Third, \(U,W\) have the same angular means for all probability laws on the unit sphere. The term \(-B^2/2\) contributes
+\begin{equation*}
+      \frac{I_6}{315N}(D-\Delta/3)\ge1.11R-.001P.
+\end{equation*}
+The remaining four terms contribute at least
+\begin{equation*}
+ -\frac{I_8}{N^2}\left(\frac{32}{32\cdot945}+\frac4{945}\right) D
+ -\frac{I_{10}}{72\cdot10395N^2}(186D+117\sqrt{D\Delta})
+ -\frac{432 I_{12}}{1944\cdot135135N^2}D\ \ge\ -.04 F/N
+\end{equation*}
+by (9)--(10), (4), and \(2\sqrt{D\Delta}\le F\).
+
+Finally subtract the errors in (7) and the outer interval bound from Section 2. This yields
+\begin{equation*}
+ \mathcal{J}-\mathcal{J}_*\ge .464P+1.11R-.80 F/N-.15Z_1 .
+\end{equation*}
+Since \(2 Z_1\le P+F/N\) and \(F/N=P/N+R\), (3) follows. Any array with probability at most the tetrahedral value must therefore have \(D=0\). Each distinct pair of directions then has dot product \(-1/3\), and balance forces exactly \(k\) copies of each direction. This proves the claim.
+
+Run the arithmetic for (7) with a standard Python interpreter.
+
+\begin{verbatim}
+python3 -I -B cap.py
+\end{verbatim}
+
+\newpage
+
+\section{A Legendre expansion for PC-91027}
+
+\textbf{Theorem.} For all \(N=4k\ge484\) the repeated regular tetrahedron is the unique minimizer up to isometry and relabeling. In the region \(\Delta\le6.4/N\) one has
+\begin{equation*}
+             \mathcal{J}-\mathcal{J}_*\ge .1(\Delta+D/N).                \tag{H1}
+\end{equation*}
+Here we use the normalization and notation of EFFECTIVE.md. The calculation uses AXES.md, the alignment and contraction arguments of EFFECTIVE, and the rational inequalities in stronger.py. All displayed finite decimals are exact.
+
+\subsection{1. Reduction and radial interval}
+
+By (A1), we need only treat the region in the theorem. Thus
+\begin{equation*}
+ h=N^{-1/2}\le1/22,\qquad \|H\|_\mathrm{op}\le .095,\qquad
+ \|M\|_\mathrm{op}\le .429 .
+\end{equation*}
+Estimate (2) of EFFECTIVE holds unchanged. Indeed the first bracket in the bound on \(\sqrt J\) there is at most \(4+.227/4+9(.095)/2<4.49\). Hence \(J\le5.33F\). For \(F<.01\), the contribution of the remaining component is at most
+\((81/8)(6.33F+.303\sqrt F)^2<9F\) when \(F>0\), and zero when \(F=0\). For \(F\ge.01\) the previous \(10F\) bound applies.
+
+Cut at \(r=.64\). In the outer interval the absolute bound on a product missing up to two factors in EFFECTIVE §2 is now
+\begin{equation*}
+ \exp(1-(1-.429)N(.64)^2/(2(1+.64^2)))\le \exp(1-.082N).
+\end{equation*}
+The chord and unequal-count arguments there bound the difference by
+\(200N^{7/2}e^{-.082N} F\le .002F/N\), by monotonicity and evaluation at \(N=484\).
+
+\subsection{2. The angular features}
+
+Put \(p_j(e)=E P_j(e\cdot u)\) with the Legendre normalization \(P_j(1)=1\). For \(q=r^2\) define
+\begin{equation*}
+ c_0(q)=\tfrac14\int_{-1}^1\log(1+qt^2)\,dt,\quad
+ a_j=\frac{2^j}{j\binom{2j}j},\quad
+ C_j(q)=E_s(1+qs)^{-j/2},
+\end{equation*}
+where \(s\) has the beta distribution with parameters \((j+1)/2,(j+2)/2\). On the central interval
+\begin{equation*}
+ E\log(1+i r e\cdot u)
+ = c_0(q)+\sum_{j\ge2}(-1)^{j+1}i^j r^j a_j C_j(q)p_j(e).
+\end{equation*}
+Indeed balance removes the linear harmonic. For degree \(j\ge1\), project the absolutely convergent logarithm series onto \(P_j\). By Rodrigues' formula
+\begin{equation*}
+ \tfrac{2j+1}{2}\int_{-1}^1 t^{j+2l}P_j(t)\,dt
+ =\frac{(2j+1)(j+2l)!}{(2l)!!(2j+2l+1)!!}.
+\end{equation*}
+The first logarithm coefficient has magnitude \(a_j\). Dividing the remaining coefficients by the first gives the factors
+\((-q)^l(j/2)_l((j+1)/2)_l/(l!(j+3/2)_l)\) with rising factorials, as in \(C_j\). In particular
+\begin{equation*}
+   1-\frac{j(j+1)}{2(2j+3)}q\le C_j\le1 .
+\end{equation*}
+
+Extract \(N c_0(q)\) from the logarithm of the product. The real integrand after this extraction is \(e^A\Phi\), where
+\begin{equation*}
+\begin{aligned}
+ A&=C_2 x^2 a_e/2,\quad a_e=m_2-1/3,\quad m_i=E(e\cdot u)^i,\\
+ U&=-C_4 h^2 x^4(m_4-1/5-6a_e/7)/4,\qquad
+ B=-C_3 h x^3m_3/3,\\
+ \Phi&=e^{W+U}\cos(V+B).
+\end{aligned}
+\end{equation*}
+The sum of the remaining even harmonics times \(N\) is \(W\). The remaining odd harmonics times \(N\) give \(iV\). In particular \(\langle AU\rangle=\langle BV\rangle=0\) by orthogonality.
+
+Normalize each of \(W,U,V,B\) by dividing by \(Nr^d=h^{d-2} x^d\), with \(d\) as in the table. For each normalized feature \(Z\) the columns bound its supremum norm on the segment of probability laws from \(\tau\) to \(\mu\), its two norms at the tetrahedron, and
+\(\|Z(\nu)\|_2/\sqrt F,\ \|\Pi Z(\nu)\|_2/F\). Here \(\nu=\mu-\tau\), and \(\Pi\) averages over the full tetrahedral symmetry group. Norms refer to the uniform spherical law. All inequalities hold by multiplication also when the denominator is zero.
+
+\begin{itemize}
+\item Feature \;|\; \(d\) \;|\; Supremum \;|\; Star supremum \;|\; Star \(L^2\) \;|\; Difference \;|\; Invariant difference
+\item \(W\) \;|\; 6 \;|\; .013 \;|\; .013 \;|\; .0037 \;|\; .13 \;|\; 2.2
+\item \(U\) \;|\; 4 \;|\; .039 \;|\; .02223 \;|\; .0098 \;|\; .2 \;|\; 5.4
+\item \(V\) \;|\; 5 \;|\; .028 \;|\; .00241 \;|\; .00064 \;|\; .041 \;|\; .52
+\item \(B\) \;|\; 3 \;|\; \(1/12\) \;|\; .0741 \;|\; .0376 \;|\; .32 \;|\; 8.4
+\end{itemize}
+
+For \(B\), use \(|z^3-3z/4|\le1/4\) and the cubic tensor estimate following EFFECTIVE (6). For \(U\), use \(m_2^2\le m_4\le m_2\le .429\). At the tetrahedron the vertices are the normalized sign triples of positive product in suitable coordinates. Thus \(|m_3|\le2/9\), \(m_4=(3-2\sum_i e_i^4)/9\). By the addition formula
+\begin{equation*}
+ \|p_{j,*}\|_2^2=\frac{1+3P_j(-1/3)}{4(2j+1)} .
+\end{equation*}
+In particular \(p_{5,*}=0\). In fact \(\Pi p_5(\nu)=0\) as well. An invariant homogeneous polynomial of degree five is a symmetric polynomial of the four tetrahedral linear coordinates with sum zero. One can extend from their hyperplane by subtracting the mean. Thus the polynomial is a multiple of the product of the elementary symmetric polynomials of degrees two and three. The quadratic factor is radial, so the projection onto spherical harmonics of degree five vanishes.
+
+For any \(j\ge3\), EFFECTIVE (6) gives
+\begin{equation*}
+ \|p_j(\nu)\|_2\le b_j\sqrt F,\quad
+ b_j=\sqrt{\frac{39j(j+1)}{4j+2}}+\sqrt{\frac{117}{4j+2}}.
+\end{equation*}
+A second bound is
+\begin{equation*}
+ \|\Pi p_j(\nu)\|_2\le t_jF,\qquad
+ t_j=23\sqrt{\frac{j(j+1)(3j^2+3j-2)}{8(2j+1)}} .
+\end{equation*}
+Indeed, join the nearest vertex to \(u\) by a shortest spherical geodesic. Its length is at most \(1.08\) times the chord length since the vertex has scalar product at least \(1/3\) with \(u\). This last fact follows from the inscribed ball of radius \(1/3\) in the regular tetrahedron. After projection the initial values are independent of the vertex and the first derivative vanishes by symmetry. For a unit-speed geodesic the squared \(L^2\) norm of the second derivative before projection is
+\begin{equation*}
+ \left.\frac{d^4}{ds^4}\frac{P_j(\cos s)}{2j+1}\right|_{s=0}
+ =\frac{P'_j(1)+3P''_j(1)}{2j+1}
+\end{equation*}
+by the addition formula. Taylor's inequality, (2) and \(39(1.08)^2/2<23\) give \(t_j\).
+
+For \(j=4,5\) use the sharper difference bound from the following divisions, where \(f(z)=(1-z)(z+1/3)^2\).
+\begin{equation*}
+\begin{aligned}
+ P_4(z)&=-5z^2/6+35z/27+29/54-(35/8)(z+1/3) f(z),\\
+ P_5(z)&=7z^2/6+2z/9-7/18+(-63z^2/8-21z/8+7/2) f(z).
+\end{aligned}
+\end{equation*}
+Since \(E g^2=1/3+\Delta\) and \(E f(g)=D\), the increments of \(E P_4(g), E P_5(g)\) from the tetrahedron are at most \(3D,4F\), respectively. The latter uses \(-63z^2/8-21z/8+7/2\le4\). When only one of the two laws changes, the degree-four increment is at least \(-(35/6)8.5 F\), since the mixed second moment is unchanged and the mixed defect is at most \(8.5 F\) by (2) and its proof. The degree-five mixed increment vanishes. Subtracting twice the mixed increments and applying the addition formula bounds \(\|p_4(\nu)\|_2^2\) by \((3+2(35/6)8.5)F/9\) and \(\|p_5(\nu)\|_2^2\) by \(4F/11\).
+
+Finally sum \(a_j(.64)^{j-d}(1,b_j,t_j)\) componentwise over even \(j\ge6\) with \(d=6\) and odd \(j\ge7\) with \(d=5\). The respective bounds are
+\begin{equation*}
+ (.013,.13,2.2),\qquad (.00241,.0255,.52).
+\end{equation*}
+The function 'harmonics' in stronger.py sums the first six degrees of each parity, then uses the next term times \(4/3\). Indeed \(a_{j+2}/a_j\le1/4\), while both \(b_j,t_j\) grow by a factor below two per step for \(j\ge18\). The star \(L^2\) bounds for these sums follow by dividing the first component by \(\sqrt{13}\) and \(\sqrt{15}\), respectively. For \(V\) add degree five, using \(a_5=8/315\). This proves the table.
+
+\subsection{3. Positive radial measure and Taylor remainders}
+
+Use the measure
+\begin{equation*}
+  d\eta=\frac{x^2 e^{N c_0(q)}}{Z(1+r^2)^{N/2+2}}\,dx,\qquad r\le.64 .
+\end{equation*}
+Let \(I_d=\int x^d\,d\eta\). Let \(L_d\) include the extra factor \(e^{.045x^4/N}\) and \(L_d^+\) both that factor and \(e^{.048x^2}\). Then
+\begin{equation*}
+\begin{aligned}
+ I_4&>32,\quad I_6>334,\\
+ (L_4,L_6,L_8,L_{10},L_{12})&<(37,400,5700,101000,2130000),\\
+ L_8^+&<15600,\qquad L_{10}^+<491000 .
+\end{aligned}\tag{H2}
+\end{equation*}
+Indeed \(q/6-q^2/20\le c_0(q)\le q/6-q^2/20+q^3/42\), by integrating two Taylor bounds for the logarithm. Also
+\begin{equation*}
+ q-q^2/2+q^3/(3(1+q))\le \log(1+q)\le q-q^2/(2(1+q)).
+\end{equation*}
+It follows that the density after removing \(x^2/Z\) is between \(e^{-(1/3+2/N)x^2}\) and \(e^{-x^2/3+.2 x^4/N}\). Integrating the lower bound up to \(x=12\) suffices, as in EFFECTIVE (4). For the upper bounds, expand \(e^{.245 x^4/N}\) through order thirteen in its argument. Bound the remainder by its fourteenth term times \(e^{.245(.64)^2x^2}\). Integrate each term over the positive half-line. For Gaussian rate \(s\) the normalized moment of order \(j\) is \((3s)^{-3/2}(j+1)!!/(2s)^{j/2}\) for even \(j\). The function 'bound' checks (H2) with rational upper bounds on the prefactors.
+
+As in EFFECTIVE §4, set
+\begin{equation*}
+ \Phi_{\le2}=1+U-B^2/2,\quad
+ \Phi_{\le4}=\Phi_{\le2}+W+U^2/2-BV-UB^2/2+B^4/24,\quad
+ R_j=\Phi-\Phi_{\le j}.
+\end{equation*}
+We have
+\begin{equation*}
+\begin{aligned}
+ \left|\int \langle R_4-R_{4,*}\rangle\,d\eta\right|&\le .562 F/N,\\
+ \left|\int \langle A R_2\rangle\,d\eta\right|&\le .142\sqrt{\Delta F/N}.
+\end{aligned}\tag{H3}
+\end{equation*}
+Here the exact calculation follows the rule of EFFECTIVE §4 with four variables \(W,U,V,B\) in this order. Use grades \(d-2\) from the new table and \(22\) in place of \(48\). The exponential at every Taylor intermediate point is at most \(e^{.045x^4/N}\) because \(.039+.013(.64)^2<.045\). Use the moment bound for \(L_d\) above. The axis still satisfies \(\|A\|_2\le .183 x^2\sqrt\Delta\). Thus the second derivative and axis sums use the difference and supremum columns as in EFFECTIVE. For the initial first derivative the coefficient at \(\tau\) is invariant. Hence replace the differentiated feature by its invariant projection. Use the invariant difference column, and bound the remaining powers with the star supremum column. One factor among the remaining powers can use the star \(L^2\) column by Cauchy--Schwarz. Use the smallest ratio of the latter two columns among factors present. This applies also to the extra factor for an odd trigonometric derivative. The exact bounds from stronger.py for the initial first derivative, second-order remainder and axis sum are respectively \(.229,.333,.142\). This proves (H3).
+
+\subsection{4. Retained terms}
+
+Use \(P=\Delta,\ R=D/N,\ Z_1=\sqrt{\Delta F/N}\) and the decomposition of EFFECTIVE §6. With our new bound on \(M\), the proof of (8) gives
+\begin{equation*}
+  -.61\sqrt{D\Delta}\le \mathrm{tr}(HQ)\le .52\Delta+.61\sqrt{D\Delta}.
+\end{equation*}
+Here \((2/3)(2/3+.095)<.52\) and \(\sqrt2(.429)<.61\).
+
+First, \(|A|\le.048x^2\), \(C_2^2\ge1-(6/7)q\), and
+\begin{equation*}
+ 1-\Phi\le e^{.045x^4/N}(.045x^4+.0045x^6)/N .
+\end{equation*}
+For the last estimate use \((1/12+.028(.64)^2)^2/2<.0045\). Thus the integral of \(\langle(e^A-1-A)\Phi\rangle\) is at least
+\begin{equation*}
+ P\left(\frac{32}{60}-\frac{6\cdot400}{7\cdot60N}
+  -\frac{.048\cdot400}{180}-\frac{.045\cdot15600+.0045\cdot491000}{60N}\right)
+ \ge .314 P
+\end{equation*}
+by the same exponential bounds as in EFFECTIVE §6.
+
+Second, in \(\langle A\Phi_{\le2}\rangle\) only the cubic pair contributes. By (9) its integrated value is bounded below by
+\begin{equation*}
+ -\frac{5700}{945N}(.52P+.61\sqrt{DP})\ge -.007P-.168 Z_1 .
+\end{equation*}
+
+Third, subtract the star value in \(\langle\Phi_{\le4}\rangle\). The two linear terms vanish identically as angular means, as does the cross term \(\langle BV\rangle\). Using \(C_3^2\ge1-4q/3\), the term \(-B^2/2\) contributes at least
+\begin{equation*}
+   \frac{334-(4/3)5700/N}{315}R-\frac{400}{945N}P
+       \ge 1.01R-.001P .
+\end{equation*}
+The \(U^2/2\) term costs at most \(.013F/N\), since the degree-four division above gives a lower bound \(-6F\) for the increment in \(E P_4(g)\). Its cost is thus at most \(6 a_4^2 I_8 F/(18N^2)\).
+
+For \(-UB^2/2\), write \(\mathrm{diff}\) for the value minus its tetrahedral value. By (9) and \(E\|T[u,u]\|^2\ge C^2\),
+\begin{equation*}
+\begin{aligned}
+ 11!!\,\mathrm{diff}\langle (m_4-1/5-6a_e/7)m_3^2\rangle
+ &\ge(90-118.8)(C-C_*)+(216-396\cdot6/7)\mathrm{tr}(HQ)
+       +216(C^2-C_*^2)\\
+ &\ge -68D-74\Delta-76\sqrt{D\Delta}\ge -113F .
+\end{aligned}
+\end{equation*}
+Indeed \(C^2-C_*^2\ge-4D/9\). The cost of this term is at most \(113 I_{10} F/(72\cdot10395 N^2)\le.032F/N\). The last term \(B^4/24\) costs at most \(432 I_{12}D/(1944\cdot135135 N^2)\le.008F/N\) by (10) of EFFECTIVE, whose second inequality is independent of (1).
+
+Finally subtract (H3) and the exterior bound. We obtain
+\begin{equation*}
+ \mathcal{J}-\mathcal{J}_*\ge .306P+1.01R-.617 F/N-.310 Z_1 .
+\end{equation*}
+Using \(2 Z_1\le P+F/N\) and \(F/N=R+P/N\) gives (H1). Equality at the minimum forces \(D=0\), and balance then gives exactly the repeated tetrahedron.
+
+Run all interval and Taylor sums in this note with a standard Python interpreter.
+
+\begin{verbatim}
+python3 -I -B stronger.py
+\end{verbatim}
+
+\newpage
+
+\end{document}
